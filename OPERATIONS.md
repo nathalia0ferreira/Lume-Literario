@@ -1,6 +1,6 @@
 # Runbook operacional — Lume Literário
 
-Procedimentos que dependem do **painel/conta do Supabase** (não resolvíveis só por código) e operação do sistema. Itens da auditoria: SEG‑1, SEG‑2 (senha), SEG-3 (CORS), D2, B6.
+Procedimentos que dependem do **painel/conta do Supabase** (não resolvíveis só por código) e operação do sistema.
 
 ---
 
@@ -46,7 +46,8 @@ on conflict (email) do update set papel = 'admin';
 
 ```sql
 update app_perfil set papel = 'bibliotecario' where email = 'fulano@dominio';
--- novos usuários entram como 'leitor' por padrão (menor privilégio)
+-- contas SEM linha em app_perfil não acessam nada (a API responde 403);
+-- todo membro da equipe precisa ter um perfil definido por um admin
 ```
 
 ---
