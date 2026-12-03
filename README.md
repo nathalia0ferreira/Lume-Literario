@@ -149,7 +149,7 @@ Como atribuir papéis e trocar a senha do admin: ver [`OPERATIONS.md`](OPERATION
 
 **Banco:** PKs em **UUID** e nomenclatura **snake_case** (B6) — migration `20260613020000`, valide em staging (ver [`OPERATIONS.md`](OPERATIONS.md)).
 
-**Evolução futura:** front em framework/SPA. Detalhes em [`docs/Auditoria_Tecnica_Lume_Literario.md`](docs/Auditoria_Tecnica_Lume_Literario.md).
+**Evolução futura:** front em framework/SPA.
 
 ## Licença
 
