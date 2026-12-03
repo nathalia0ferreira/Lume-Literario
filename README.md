@@ -135,7 +135,7 @@ npm test             # testes (node --test)
 
 Três papéis, definidos em `app_perfil` e aplicados pela Edge Function:
 
-- **leitor** — somente consulta;
+- **consulta** — somente consulta;
 - **bibliotecário** — operações do dia a dia (acervo, empréstimos, reservas, multas);
 - **admin** — tudo + gestão de papéis.
 
@@ -143,14 +143,19 @@ Como atribuir papéis e trocar a senha do admin: ver [`OPERATIONS.md`](OPERATION
 
 ## Roadmap
 
-**Concluído:** paginação e busca **no servidor**; Git + CI/CD (GitHub Actions) + homologação; **perfis de acesso** (admin/bibliotecário/leitor); testes + lint/format + **build** (esbuild); **observabilidade** de erros (`log_erro`).
+**Concluído:** paginação e busca **no servidor**; Git + CI/CD (GitHub Actions) + homologação; **perfis de acesso** (admin/bibliotecário/consulta); testes + lint/format + **build** (esbuild); **observabilidade** de erros (`log_erro`).
 
 **Ações de painel pendentes** (em [`OPERATIONS.md`](OPERATIONS.md)): ativar proteção contra senha vazada (HIBP) + senha forte; validar backup/PITR e alertas.
 
 **Banco:** PKs em **UUID** e nomenclatura **snake_case** (B6) — migration `20260613020000`, valide em staging (ver [`OPERATIONS.md`](OPERATIONS.md)).
 
-**Evolução futura:** front em framework/SPA. Detalhes em `Auditoria_Tecnica_Lume_Literario.md`.
+**Evolução futura:** front em framework/SPA. Detalhes em [`docs/Auditoria_Tecnica_Lume_Literario.md`](docs/Auditoria_Tecnica_Lume_Literario.md).
 
 ## Licença
 
 Distribuído sob a licença MIT. Veja [`LICENSE`](LICENSE).
+
+## Contributors
+
+- **Nathália Ferreira de Souza** — Desenvolvimento e manutenção do projeto.
+- **Claude (Anthropic)** — Ferramenta de IA usada como apoio ao desenvolvimento, revisão de código e suporte técnico.
