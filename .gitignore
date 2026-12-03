@@ -30,3 +30,6 @@ _legado/
 
 # Arquivos temporários da Supabase CLI
 supabase/.temp/
+
+# Configuração pessoal do Claude Code
+.claude/settings.local.json
