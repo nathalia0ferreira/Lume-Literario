@@ -35,3 +35,4 @@ supabase/.temp/
 # Relatórios internos de análise/auditoria (ficam só na máquina local)
 docs/Analise_PAD_Lume_Literario.md
 docs/instrucao-analise-completa-projeto.md
+docs/Refatoração Arquitetural.txt
