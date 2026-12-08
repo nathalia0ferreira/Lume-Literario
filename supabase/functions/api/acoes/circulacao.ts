@@ -1,5 +1,5 @@
 // Circulação: empréstimos, reservas e multas.
-import type { Contexto } from '../comum.ts';
+import type { Contexto, LinhaDetalhe } from '../comum.ts';
 import { buscarPagina, diffDias, mensagemSegura, reply, todayStr } from '../comum.ts';
 
 // Devolve a resposta da ação, ou null se a ação não pertence a esta área.

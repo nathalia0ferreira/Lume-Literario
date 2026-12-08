@@ -1,5 +1,5 @@
 // Acervo: livros, exemplares e catálogos (categorias, editoras, autores).
-import type { Contexto } from '../comum.ts';
+import type { Contexto, LinhaDetalhe } from '../comum.ts';
 import { buscarPagina, diffDias, mensagemSegura, q, reply, todayStr } from '../comum.ts';
 
 // Devolve a resposta da ação, ou null se a ação não pertence a esta área.

@@ -1,8 +1,9 @@
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 // Resultado das consultas de detalhe com relacionamentos aninhados. Sem os tipos
 // gerados do banco, o supabase-js não infere a forma desses selects, então o
 // tipo é declarado explicitamente (relações N:1 chegam como objeto, 1:N como lista).
 // deno-lint-ignore no-explicit-any
-type LinhaDetalhe = Record<string, any>;
+export type LinhaDetalhe = Record<string, any>;
 
 // CORS_ORIGIN é um secret do projeto Supabase (Edge Functions → Secrets), não algo
 // que o código consiga aplicar sozinho. Sem ele, o fallback "*" mantém a função
@@ -163,7 +164,7 @@ export const diffDias = (menor: string, maior: string): number =>
 
 // Contexto de uma requisição autenticada, repassado aos módulos de ações.
 export interface Contexto {
-  sb: any;
+  sb: SupabaseClient;
   user: any;
   papel: string;
   action: string;
