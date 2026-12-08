@@ -60,7 +60,9 @@ async function iniciarApp() {
       document.getElementById('dashboardGreeting').textContent =
         `Bem-vindo de volta, ${nome}! Aqui está o resumo atual da biblioteca.`;
     }
-  } catch {}
+  } catch (err) {
+    console.warn('Não foi possível carregar os dados do usuário no cabeçalho.', err);
+  }
 
   try {
     const { error } = await HealthRepo.ping();
@@ -82,7 +84,11 @@ async function iniciarApp() {
       showAlert('loginAlert', res.message, 'error');
       return;
     }
-  } catch {}
+  } catch (err) {
+    // Sem saber o papel, a UI assume o menor privilégio; a API valida tudo no servidor de qualquer forma.
+    console.error('Não foi possível carregar o papel do usuário.', err);
+    papelAtual = 'consulta';
+  }
   document.body.classList.toggle('somente-leitura', papelAtual === 'consulta');
 
   // Atualiza a exibição do papel no header
@@ -162,7 +168,9 @@ window.onload = async function () {
   let sess = null;
   try {
     sess = await AuthService.sessao();
-  } catch {}
+  } catch (err) {
+    console.warn('Não foi possível verificar a sessão; exibindo o login.', err);
+  }
   if (sess) {
     await iniciarApp();
   } else {
