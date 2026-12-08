@@ -69,7 +69,7 @@ const DashboardRepo = {
 
 // Auditoria — histórico completo de ações (log_auditoria), separado do
 // Painel Geral desde 16/07/2026. Reaproveita buscar_pagina() (mesma infra de
-// busca fuzzy da Achado 25) via a view vw_log_auditoria_lista.
+// busca fuzzy) via a view vw_log_auditoria_lista.
 const AuditoriaRepo = {
   pagina: (params) => apiQuery('auditoriaPagina', params),
   usuarios: () => apiQuery('auditoriaUsuarios'),
