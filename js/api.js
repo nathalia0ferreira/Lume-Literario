@@ -11,7 +11,9 @@ async function _api(action, payload) {
   try {
     const { data } = await sb.auth.getSession();
     if (data.session?.access_token) token = data.session.access_token;
-  } catch {}
+  } catch (err) {
+    console.warn('Não foi possível ler a sessão; a chamada segue sem usuário.', err);
+  }
   let res, body;
   try {
     res = await fetch(API_URL, {

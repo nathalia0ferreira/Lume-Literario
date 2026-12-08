@@ -25,5 +25,5 @@ const pageState = { usuarios: 1, livros: 1, exemplares: 1, emprestimos: 1, reser
 /* RBAC: papel do usuário logado (admin | bibliotecario | consulta).
    Default otimista: a fonte de verdade é a API (que bloqueia 'consulta').
    Aqui só controlamos a UX — escondemos controles quando confirmado 'consulta'. */
-let papelAtual = 'admin';
+let papelAtual = 'consulta';
 let usuarioEmail = '';
