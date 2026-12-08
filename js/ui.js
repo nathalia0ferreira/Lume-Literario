@@ -125,7 +125,7 @@ function rerender(section) {
 
 /* ---------- Selects ---------- */
 // Popula um <select> (ou vários, com o mesmo option set) a partir de uma lista de dados.
-// Extraído dos três reload*Selects abaixo, que repetiam o mesmo padrão
+// Extraído dos três reload*Selects abaixo, que repetiam o mesmo padrão.
 function popularSelect(ids, data, mapFn, placeholder = 'Selecione...') {
   const opts = `<option value="">${placeholder}</option>` + (data || []).map(mapFn).join('');
   (Array.isArray(ids) ? ids : [ids]).forEach((id) => {
@@ -2850,7 +2850,7 @@ async function renderExemplares() {
       // físico) e a coluna Detalhe (texto contextual — leitor/atraso/motivo/
       // data da baixa) foram separadas de novo, mas dessa vez como DUAS
       // colunas em vez de reempilhar tudo numa célula só (o problema
-      // original do ajuste anterior não era mostrar contexto, era misturar dois
+      // original não era mostrar contexto, era misturar dois
       // conceitos — estado do exemplar vs. situação do empréstimo — na
       // mesma célula). Ver detalheExemplarColuna.
       const detalheTxt = detalheExemplarColuna(e);
@@ -3018,10 +3018,8 @@ async function renderEmprestimos() {
       // Menu de ações mantém só as 2 ações reais hoje disponíveis (Ver
       // detalhes / Devolver) — feedback de 19/07/2026 pediu Renovar/Aplicar
       // multa manual/Cancelar mesmo que "implementadas futuramente", mas
-      // isso contraria o princípio já adotado no sistema (ajuste anterior,
-      // "Marcar como atendida") de nunca sugerir na interface uma ação que o
-      // backend não executa de verdade. Ver ajuste anterior para a lista dessas
-      // ações como candidatas documentadas de próxima rodada.
+      // isso contraria o princípio adotado no sistema de nunca sugerir na
+      // interface uma ação que o backend não executa de verdade.
       const acoes = `<div class="action-menu-wrap">
                 <button class="btn-icon" onclick="event.stopPropagation();toggleActionMenu(this)" title="Ações" aria-haspopup="true" aria-label="Ações">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
@@ -3566,7 +3564,7 @@ async function renderReservas() {
 }
 // Modal de Detalhes da Reserva (18/07/2026, feedback de design) — a fila
 // completa do livro só faz sentido no detalhe, não na tabela (mesmo
-// raciocínio "lista localiza, detalhe analisa" do ajuste anterior). Reaproveita
+// raciocínio "lista localiza, detalhe analisa"). Reaproveita
 // livroResumoDisponibilidade (já traz a fila ordenada) em vez de criar uma
 // ação de backend só para isto.
 async function abrirDetalheReserva(id) {
@@ -3826,7 +3824,7 @@ function abrirDetalheAuditoria(id) {
   } else if (r.detalhe && Object.keys(r.detalhe).length) {
     // Ações sem diff estruturado (ex.: livro.atualizar, multa.pagar) ainda
     // mostram o que foi registrado, em formato bruto label:valor — decisão
-    // documentada no ajuste anterior (nem toda ação captura "antes/depois").
+    // deliberada: nem toda ação captura "antes/depois".
     wrap.innerHTML = `<h4 class="livro-detalhe-subtitulo">Detalhes registrados</h4>
         <div class="detalhe-grid">
             ${Object.entries(r.detalhe)
@@ -3898,7 +3896,7 @@ function renderizarLinhasPerfis() {
   }
   tbody.innerHTML = rows
     .map(
-      (pf) => `<tr class="clickable-row" data-id="${pf.email}" onclick="abrirDetalhePerfil(this.dataset.id)">
+      (pf) => `<tr class="clickable-row" data-id="${sanitize(pf.email)}" onclick="abrirDetalhePerfil(this.dataset.id)">
         <td data-label="Email">${sanitize(pf.email) || '&#8212;'}</td>
         <td data-label="Papel"><span class="badge badge-${perfisBadgeCor[pf.papel] || 'info'}">${sanitize(PAPEL_LABEL[pf.papel] || pf.papel)}</span></td>
         <td data-label="Status">${pf.user_id ? '<span class="badge badge-success">Vinculado</span>' : '<span class="badge badge-warning">Pendente</span>'}</td>
@@ -4007,12 +4005,12 @@ function abrirDetalhePerfil(email) {
   const acoesEl = document.getElementById('pfDetalheAcoes');
   const acoes = podeEscrever()
     ? [
-        `<button class="btn btn-outline btn-sm" onclick="alterarPapelPerfil('${pf.email}','${pf.papel}')">Alterar papel</button>`,
-        `<button class="btn btn-outline btn-sm" onclick="copiarEmailPerfil('${pf.email}')">Copiar e-mail</button>`,
+        `<button class="btn btn-outline btn-sm" data-email="${sanitize(pf.email)}" data-papel="${sanitize(pf.papel)}" onclick="alterarPapelPerfil(this.dataset.email, this.dataset.papel)">Alterar papel</button>`,
+        `<button class="btn btn-outline btn-sm" data-email="${sanitize(pf.email)}" onclick="copiarEmailPerfil(this.dataset.email)">Copiar e-mail</button>`,
         !pf.user_id
-          ? `<button class="btn btn-outline btn-sm" onclick="reenviarConvitePerfil('${pf.email}')">Reenviar convite</button>`
+          ? `<button class="btn btn-outline btn-sm" data-email="${sanitize(pf.email)}" onclick="reenviarConvitePerfil(this.dataset.email)">Reenviar convite</button>`
           : '',
-        `<button class="btn btn-danger btn-sm" onclick="removerPerfil('${pf.email}')">Remover perfil</button>`,
+        `<button class="btn btn-danger btn-sm" data-email="${sanitize(pf.email)}" onclick="removerPerfil(this.dataset.email)">Remover perfil</button>`,
       ].join('')
     : '';
   acoesEl.innerHTML = `${acoes}<button class="btn btn-danger btn-sm" onclick="fecharModal('modalDetalhePerfil')">Fechar</button>`;
