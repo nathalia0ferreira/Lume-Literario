@@ -125,8 +125,7 @@ function rerender(section) {
 
 /* ---------- Selects ---------- */
 // Popula um <select> (ou vários, com o mesmo option set) a partir de uma lista de dados.
-// Extraído dos três reload*Selects abaixo, que repetiam o mesmo padrão
-// (Achado 10 da auditoria 13/07/2026).
+// Extraído dos três reload*Selects abaixo, que repetiam o mesmo padrão.
 function popularSelect(ids, data, mapFn, placeholder = 'Selecione...') {
   const opts = `<option value="">${placeholder}</option>` + (data || []).map(mapFn).join('');
   (Array.isArray(ids) ? ids : [ids]).forEach((id) => {
@@ -559,7 +558,7 @@ function renderGraficos(s, categorias) {
 /* ---------- Skeleton comum das telas paginadas (tabela + busca + paginação) ---------- */
 // Extraído das seis funções render* (leitores, livros, exemplares, empréstimos,
 // reservas, multas), que repetiam o mesmo esqueleto: loading -> fetch -> erro ->
-// hint -> vazio -> linhas -> paginação (Achado 10 da auditoria 13/07/2026).
+// hint -> vazio -> linhas -> paginação.
 async function renderPaginado({
   tbodyId,
   paginationId,
@@ -1695,7 +1694,7 @@ async function criarCategoriaRapida() {
   _categoriasData.sort((a, b) => a.nome_categoria.localeCompare(b.nome_categoria, 'pt-BR'));
   fecharModal('modalNovaCategoria');
   if (_novaCategoriaComboKey) comboSelecionar(_novaCategoriaComboKey, nova.categoria_id, nova.nome_categoria);
-  // Mantém o filtro de Categoria da tela de Livros em sincronia (Achado 24).
+  // Mantém o filtro de Categoria da tela de Livros em sincronia.
   const filtCatEl = document.getElementById('livroFiltroCategoria');
   if (filtCatEl) {
     filtCatEl.innerHTML =
@@ -1741,7 +1740,7 @@ async function criarEditoraRapida() {
   _editorasData.sort((a, b) => a.nome_editora.localeCompare(b.nome_editora, 'pt-BR'));
   fecharModal('modalNovaEditora');
   if (_novaEditoraComboKey) comboSelecionar(_novaEditoraComboKey, nova.editora_id, nova.nome_editora);
-  // Mantém o filtro de Editora da tela de Livros em sincronia (Achado 24).
+  // Mantém o filtro de Editora da tela de Livros em sincronia.
   const filtEdEl = document.getElementById('livroFiltroEditora');
   if (filtEdEl) {
     filtEdEl.innerHTML =
@@ -2454,7 +2453,7 @@ async function abrirDetalheExemplar(exemplarId, origemLivro = false) {
   // sempre visíveis (não competem mais por um único rótulo), e Atraso
   // aparece como um campo a mais — não substituindo Prazo — quando o
   // empréstimo está vencido. Isso concentra no modal tudo que a lista
-  // principal de Exemplares deixou de mostrar inline (ver Achado 33).
+  // principal de Exemplares deixou de mostrar inline.
   const atualBloco = document.getElementById('detalheExemplarAtualBloco');
   if (ex.status === 'Emprestado') {
     atualBloco.style.display = '';
@@ -2762,7 +2761,7 @@ async function adicionarExemplarAoLivro() {
 }
 
 /* --- "Novo Empréstimo" a partir do painel de Detalhes do Livro ---
- * Mesmo espírito do atalho equivalente na Central do Leitor (Achado 22):
+ * Mesmo espírito do atalho equivalente na Central do Leitor:
  * abre o modal já com o Livro definido, dispensando reescolhê-lo, e move o
  * foco para o campo que ainda falta (Leitor). */
 async function novoEmprestimoDoLivro() {
@@ -2851,7 +2850,7 @@ async function renderExemplares() {
       // físico) e a coluna Detalhe (texto contextual — leitor/atraso/motivo/
       // data da baixa) foram separadas de novo, mas dessa vez como DUAS
       // colunas em vez de reempilhar tudo numa célula só (o problema
-      // original do Achado 33 não era mostrar contexto, era misturar dois
+      // original não era mostrar contexto, era misturar dois
       // conceitos — estado do exemplar vs. situação do empréstimo — na
       // mesma célula). Ver detalheExemplarColuna.
       const detalheTxt = detalheExemplarColuna(e);
@@ -2974,7 +2973,7 @@ function situacaoEmprestimoBadge(e) {
 // "Detalhe" na quarta rodada de feedback (mesmo dia) — pedido explícito do
 // usuário, com um exemplo completo da tabela desejada; supersede o nome
 // "Vencimento" da rodada anterior. Mesmo padrão de `detalheExemplarColuna`
-// (Achado 37): um texto contextual por linha. Sem "(s)" técnico —
+// um texto contextual por linha. Sem "(s)" técnico —
 // plural/singular corretos — e "Vence amanhã" como caso próprio (antes
 // virava só "Vence em 1 dia(s)").
 function detalheEmprestimoColuna(e) {
@@ -3019,10 +3018,8 @@ async function renderEmprestimos() {
       // Menu de ações mantém só as 2 ações reais hoje disponíveis (Ver
       // detalhes / Devolver) — feedback de 19/07/2026 pediu Renovar/Aplicar
       // multa manual/Cancelar mesmo que "implementadas futuramente", mas
-      // isso contraria o princípio já adotado no sistema (ver Achado 34,
-      // "Marcar como atendida") de nunca sugerir na interface uma ação que o
-      // backend não executa de verdade. Ver Achado 36 para a lista dessas
-      // ações como candidatas documentadas de próxima rodada.
+      // isso contraria o princípio adotado no sistema de nunca sugerir na
+      // interface uma ação que o backend não executa de verdade.
       const acoes = `<div class="action-menu-wrap">
                 <button class="btn-icon" onclick="event.stopPropagation();toggleActionMenu(this)" title="Ações" aria-haspopup="true" aria-label="Ações">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
@@ -3567,7 +3564,7 @@ async function renderReservas() {
 }
 // Modal de Detalhes da Reserva (18/07/2026, feedback de design) — a fila
 // completa do livro só faz sentido no detalhe, não na tabela (mesmo
-// raciocínio "lista localiza, detalhe analisa" do Achado 33). Reaproveita
+// raciocínio "lista localiza, detalhe analisa"). Reaproveita
 // livroResumoDisponibilidade (já traz a fila ordenada) em vez de criar uma
 // ação de backend só para isto.
 async function abrirDetalheReserva(id) {
@@ -3827,7 +3824,7 @@ function abrirDetalheAuditoria(id) {
   } else if (r.detalhe && Object.keys(r.detalhe).length) {
     // Ações sem diff estruturado (ex.: livro.atualizar, multa.pagar) ainda
     // mostram o que foi registrado, em formato bruto label:valor — decisão
-    // documentada na Achado 26 (nem toda ação captura "antes/depois").
+    // deliberada: nem toda ação captura "antes/depois".
     wrap.innerHTML = `<h4 class="livro-detalhe-subtitulo">Detalhes registrados</h4>
         <div class="detalhe-grid">
             ${Object.entries(r.detalhe)
@@ -3864,7 +3861,7 @@ let perfilFiltroTipo = null; // 'admin' | 'bibliotecario' | 'consulta' | 'penden
 // KPIs (18/07/2026, feedback de design, "eu adicionaria indicadores") —
 // contados em memória a partir da lista já carregada (tela administrativa
 // pequena, sem paginação no servidor) e clicáveis como filtro, mesmo
-// padrão de filtrarReservasPorStatus (Achado 34).
+// padrão de filtrarReservasPorStatus.
 function atualizarPerfisKpis(rows) {
   const porPapel = { admin: 0, bibliotecario: 0, consulta: 0 };
   let pendentes = 0;
@@ -3899,7 +3896,7 @@ function renderizarLinhasPerfis() {
   }
   tbody.innerHTML = rows
     .map(
-      (pf) => `<tr class="clickable-row" data-id="${pf.email}" onclick="abrirDetalhePerfil(this.dataset.id)">
+      (pf) => `<tr class="clickable-row" data-id="${sanitize(pf.email)}" onclick="abrirDetalhePerfil(this.dataset.id)">
         <td data-label="Email">${sanitize(pf.email) || '&#8212;'}</td>
         <td data-label="Papel"><span class="badge badge-${perfisBadgeCor[pf.papel] || 'info'}">${sanitize(PAPEL_LABEL[pf.papel] || pf.papel)}</span></td>
         <td data-label="Status">${pf.user_id ? '<span class="badge badge-success">Vinculado</span>' : '<span class="badge badge-warning">Pendente</span>'}</td>
@@ -4008,12 +4005,12 @@ function abrirDetalhePerfil(email) {
   const acoesEl = document.getElementById('pfDetalheAcoes');
   const acoes = podeEscrever()
     ? [
-        `<button class="btn btn-outline btn-sm" onclick="alterarPapelPerfil('${pf.email}','${pf.papel}')">Alterar papel</button>`,
-        `<button class="btn btn-outline btn-sm" onclick="copiarEmailPerfil('${pf.email}')">Copiar e-mail</button>`,
+        `<button class="btn btn-outline btn-sm" data-email="${sanitize(pf.email)}" data-papel="${sanitize(pf.papel)}" onclick="alterarPapelPerfil(this.dataset.email, this.dataset.papel)">Alterar papel</button>`,
+        `<button class="btn btn-outline btn-sm" data-email="${sanitize(pf.email)}" onclick="copiarEmailPerfil(this.dataset.email)">Copiar e-mail</button>`,
         !pf.user_id
-          ? `<button class="btn btn-outline btn-sm" onclick="reenviarConvitePerfil('${pf.email}')">Reenviar convite</button>`
+          ? `<button class="btn btn-outline btn-sm" data-email="${sanitize(pf.email)}" onclick="reenviarConvitePerfil(this.dataset.email)">Reenviar convite</button>`
           : '',
-        `<button class="btn btn-danger btn-sm" onclick="removerPerfil('${pf.email}')">Remover perfil</button>`,
+        `<button class="btn btn-danger btn-sm" data-email="${sanitize(pf.email)}" onclick="removerPerfil(this.dataset.email)">Remover perfil</button>`,
       ].join('')
     : '';
   acoesEl.innerHTML = `${acoes}<button class="btn btn-danger btn-sm" onclick="fecharModal('modalDetalhePerfil')">Fechar</button>`;
