@@ -12,7 +12,7 @@ async function renderDashboard() {
   /* --- KPIs --- */
   const statsEl = document.getElementById('statsContainer');
   if (stRes.error) {
-    statsEl.innerHTML = `<div class="alert alert-error" style="grid-column:1/-1">Erro ao carregar estatísticas: ${sanitize(stRes.error.message)}</div>`;
+    statsEl.innerHTML = `<div class="alert alert-error col-full">Erro ao carregar estatísticas: ${sanitize(stRes.error.message)}</div>`;
   } else {
     const s = stRes.data || {};
     const totalEx = Number(s.exemplares || 0);

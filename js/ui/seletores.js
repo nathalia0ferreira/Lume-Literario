@@ -98,7 +98,7 @@ function _chipRefreshDrop(key) {
   const selIds = (chipState[key]?.selected || []).map((s) => s.id);
   const filtered = _autoresData.filter((a) => !term || a.nome_autor.toLowerCase().includes(term)).slice(0, 30);
   const TICK =
-    '<svg viewBox="0 0 10 7" fill="none" style="width:10px;height:7px"><polyline stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="1,3.5 3.5,6 9,1"/></svg>';
+    '<svg viewBox="0 0 10 7" fill="none" class="chip-tick"><polyline stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="1,3.5 3.5,6 9,1"/></svg>';
   const listaHTML = !filtered.length
     ? '<div class="chip-empty">Nenhum autor encontrado.</div>'
     : filtered
@@ -285,7 +285,7 @@ function _comboRefreshDrop(key) {
   const term = termoOriginal.toLowerCase();
   const filtrados = dados.filter((d) => !term || String(d[fonte.labelKey]).toLowerCase().includes(term)).slice(0, 30);
   const TICK =
-    '<svg viewBox="0 0 10 7" fill="none" style="width:10px;height:7px"><polyline stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="1,3.5 3.5,6 9,1"/></svg>';
+    '<svg viewBox="0 0 10 7" fill="none" class="chip-tick"><polyline stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="1,3.5 3.5,6 9,1"/></svg>';
   const listaHTML = !filtrados.length
     ? `<div class="chip-empty">Nenhuma ${fonte.rotulo.toLowerCase()} encontrada.</div>`
     : filtrados

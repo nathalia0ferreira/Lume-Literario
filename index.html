@@ -372,7 +372,7 @@
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   aria-hidden="true"
-                  style="width: 16px; height: 16px"
+                  class="icon-16"
                 >
                   <line x1="12" y1="5" x2="12" y2="19" />
                   <line x1="5" y1="12" x2="19" y2="12" />
@@ -474,7 +474,7 @@
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   aria-hidden="true"
-                  style="width: 16px; height: 16px"
+                  class="icon-16"
                 >
                   <line x1="12" y1="5" x2="12" y2="19" />
                   <line x1="5" y1="12" x2="19" y2="12" />
@@ -631,7 +631,7 @@
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   aria-hidden="true"
-                  style="width: 16px; height: 16px"
+                  class="icon-16"
                 >
                   <line x1="12" y1="5" x2="12" y2="19" />
                   <line x1="5" y1="12" x2="19" y2="12" />
@@ -730,7 +730,7 @@
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   aria-hidden="true"
-                  style="width: 16px; height: 16px"
+                  class="icon-16"
                 >
                   <line x1="12" y1="5" x2="12" y2="19" />
                   <line x1="5" y1="12" x2="19" y2="12" />
@@ -874,11 +874,7 @@
                     <option value="">Selecione...</option>
                   </select>
                 </div>
-                <div
-                  class="emprestimo-resumo-livro"
-                  id="reservaResumoLivro"
-                  style="display: none; grid-column: 1 / -1"
-                ></div>
+                <div class="emprestimo-resumo-livro col-full" id="reservaResumoLivro" style="display: none"></div>
                 <div class="form-group">
                   <label for="reservaUsuario">Leitor *</label
                   ><select id="reservaUsuario">
@@ -1104,8 +1100,8 @@
                   <div class="perfil-avatar-row">
                     <div class="perfil-avatar-large" id="meuPerfilAvatar">A</div>
                     <div>
-                      <p style="font-weight: 600; color: var(--text); margin-bottom: 4px">Foto de perfil</p>
-                      <p class="text-muted" style="font-size: 13px">Upload de foto estará disponível em breve.</p>
+                      <p class="perfil-foto-titulo">Foto de perfil</p>
+                      <p class="text-muted text-sm">Upload de foto estará disponível em breve.</p>
                     </div>
                   </div>
                   <div class="form-grid">
@@ -1137,7 +1133,7 @@
                 <div class="form-card" id="cardSeguranca">
                   <h3>Segurança</h3>
                   <div id="meuPerfilSenhaAlert" aria-live="polite"></div>
-                  <div class="form-grid" style="grid-template-columns: 1fr">
+                  <div class="form-grid form-grid-1col">
                     <div class="form-group">
                       <label for="senhaAtual">Senha Atual</label>
                       <input type="password" id="senhaAtual" autocomplete="current-password" />
@@ -1181,13 +1177,9 @@
                 <!-- Preferências (futuro) -->
                 <div class="form-card">
                   <h3>Preferências</h3>
-                  <p class="text-muted" style="font-size: 13px; margin-bottom: 18px">
-                    Personalização estará disponível em breve.
-                  </p>
-                  <div class="form-group" style="margin-bottom: 16px">
-                    <label style="font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none"
-                      >Tema</label
-                    >
+                  <p class="text-muted text-sm mb-18">Personalização estará disponível em breve.</p>
+                  <div class="form-group mb-16">
+                    <label class="label-plain">Tema</label>
                     <div class="radio-group">
                       <label class="radio-option"
                         ><input type="radio" name="tema" value="claro" checked disabled /><span>Claro</span></label
@@ -1197,18 +1189,14 @@
                       >
                     </div>
                   </div>
-                  <div class="form-group" style="margin-bottom: 16px">
-                    <label style="font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none"
-                      >Idioma</label
-                    >
-                    <select disabled style="margin-top: 8px">
+                  <div class="form-group mb-16">
+                    <label class="label-plain">Idioma</label>
+                    <select disabled class="mt-8">
                       <option>Português (Brasil)</option>
                     </select>
                   </div>
                   <div class="form-group">
-                    <label style="font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none"
-                      >Notificações</label
-                    >
+                    <label class="label-plain">Notificações</label>
                     <div class="checkbox-group">
                       <label class="checkbox-option"
                         ><input type="checkbox" checked disabled /><span>Email</span></label
@@ -1558,11 +1546,11 @@
         <h3 id="modalLivroTitulo">Editar Livro</h3>
         <input type="hidden" id="editLivroId" />
         <div class="form-grid">
-          <div class="form-group" style="grid-column: 1/-1">
+          <div class="form-group col-full">
             <label for="editLivroTitulo">Título *</label>
             <input type="text" id="editLivroTitulo" />
           </div>
-          <div class="form-group" style="grid-column: 1/-1">
+          <div class="form-group col-full">
             <label>Autor(es) *</label>
             <div class="chip-select" id="editAutoresWrap">
               <div class="chip-select-inner">
@@ -1639,11 +1627,11 @@
       <div class="modal-box">
         <h3 id="modalNovoLivroTitulo">Novo Livro</h3>
         <div class="form-grid">
-          <div class="form-group" style="grid-column: 1/-1">
+          <div class="form-group col-full">
             <label for="livroTitulo">Título *</label>
             <input type="text" id="livroTitulo" />
           </div>
-          <div class="form-group" style="grid-column: 1/-1">
+          <div class="form-group col-full">
             <label>Autor(es) *</label>
             <div class="chip-select" id="novoAutoresWrap">
               <div class="chip-select-inner">
@@ -1722,11 +1710,11 @@
       <div class="modal-box modal-box-sm">
         <h3 id="modalNovaCategoriaTitulo">Nova Categoria</h3>
         <div class="form-grid">
-          <div class="form-group" style="grid-column: 1/-1">
+          <div class="form-group col-full">
             <label for="novaCategoriaNome">Nome *</label>
             <input type="text" id="novaCategoriaNome" />
           </div>
-          <div class="form-group" style="grid-column: 1/-1">
+          <div class="form-group col-full">
             <label for="novaCategoriaDescricao">Descrição (opcional)</label>
             <textarea id="novaCategoriaDescricao" rows="2"></textarea>
           </div>
@@ -1751,15 +1739,15 @@
       <div class="modal-box modal-box-sm">
         <h3 id="modalNovaEditoraTitulo">Nova Editora</h3>
         <div class="form-grid">
-          <div class="form-group" style="grid-column: 1/-1">
+          <div class="form-group col-full">
             <label for="novaEditoraNome">Nome *</label>
             <input type="text" id="novaEditoraNome" />
           </div>
-          <div class="form-group" style="grid-column: 1/-1">
+          <div class="form-group col-full">
             <label for="novaEditoraSite">Site (opcional)</label>
             <input type="text" id="novaEditoraSite" placeholder="https://..." />
           </div>
-          <div class="form-group" style="grid-column: 1/-1">
+          <div class="form-group col-full">
             <label for="novaEditoraCidade">Cidade (opcional)</label>
             <input type="text" id="novaEditoraCidade" />
           </div>
@@ -1784,7 +1772,7 @@
       <div class="modal-box modal-box-sm">
         <h3 id="modalNovoAutorTitulo">Novo Autor</h3>
         <div class="form-grid">
-          <div class="form-group" style="grid-column: 1/-1">
+          <div class="form-group col-full">
             <label for="novoAutorNome">Nome *</label>
             <input type="text" id="novoAutorNome" />
           </div>
@@ -1990,13 +1978,13 @@
       <div class="modal-box">
         <h3 id="modalNovoExemplarTitulo">Novo Exemplar</h3>
         <div class="form-grid">
-          <div class="form-group" style="grid-column: 1/-1">
+          <div class="form-group col-full">
             <label for="exemplarLivro">Livro *</label>
             <select id="exemplarLivro">
               <option value="">Selecione...</option>
             </select>
           </div>
-          <div class="form-group" style="grid-column: 1/-1">
+          <div class="form-group col-full">
             <label>Código patrimonial</label>
             <p class="exemplar-codigo-auto" id="exemplarCodigoPreview">Calculando o próximo código...</p>
           </div>
@@ -2045,7 +2033,7 @@
         <h3 id="modalAlterarStatusExemplarTitulo">Alterar Status</h3>
         <p class="livro-gerenciar-subtitulo" id="alterarStatusExemplarCodigo"></p>
         <div class="form-grid">
-          <div class="form-group" style="grid-column: 1/-1">
+          <div class="form-group col-full">
             <label for="alterarStatusExemplarNovo">Novo status *</label>
             <select id="alterarStatusExemplarNovo" onchange="toggleAlterarStatusExemplarMotivo()">
               <option value="Disponivel">Disponível</option>
@@ -2053,7 +2041,7 @@
               <option value="Baixado">Baixado</option>
             </select>
           </div>
-          <div class="form-group" id="alterarStatusExemplarMotivoWrap" style="grid-column: 1/-1; display: none">
+          <div class="form-group col-full" id="alterarStatusExemplarMotivoWrap" style="display: none">
             <label for="alterarStatusExemplarMotivo">Motivo da baixa *</label>
             <select id="alterarStatusExemplarMotivo">
               <option value="">Selecione...</option>
@@ -2091,13 +2079,7 @@
           <button class="btn btn-danger btn-sm" onclick="fecharModal('modalConfirmarExclusaoExemplar')">
             Cancelar
           </button>
-          <button
-            class="btn btn-primary btn-sm"
-            style="background: var(--primary)"
-            onclick="_confirmarDeleteExemplar()"
-          >
-            Excluir permanentemente
-          </button>
+          <button class="btn btn-primary btn-sm" onclick="_confirmarDeleteExemplar()">Excluir permanentemente</button>
         </div>
       </div>
     </div>
@@ -2380,9 +2362,7 @@
         </p>
         <div class="modal-actions">
           <button class="btn btn-danger btn-sm" onclick="fecharModal('modalConfirmarExclusao')">Cancelar</button>
-          <button class="btn btn-primary btn-sm" style="background: var(--primary)" onclick="_confirmarDelete()">
-            Excluir permanentemente
-          </button>
+          <button class="btn btn-primary btn-sm" onclick="_confirmarDelete()">Excluir permanentemente</button>
         </div>
       </div>
     </div>
@@ -2417,11 +2397,7 @@
               <option value="">Selecione...</option>
             </select>
           </div>
-          <div
-            class="emprestimo-resumo-livro"
-            id="emprestimoResumoLivro"
-            style="display: none; grid-column: 1 / -1"
-          ></div>
+          <div class="emprestimo-resumo-livro col-full" id="emprestimoResumoLivro" style="display: none"></div>
           <div class="form-group">
             <label for="emprestimoExemplar">Exemplar Disponível *</label>
             <select id="emprestimoExemplar" disabled>
