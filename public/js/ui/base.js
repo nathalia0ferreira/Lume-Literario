@@ -39,6 +39,7 @@ function showSection(id, btn) {
     document.getElementById('sidebar').classList.add('collapsed');
   }
   pageState[id] = 1;
+  if (window.lumeReact?.montar(id)) return Promise.resolve();
   const map = {
     dashboard: renderDashboard,
     usuarios: () => {

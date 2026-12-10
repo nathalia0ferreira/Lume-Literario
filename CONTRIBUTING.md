@@ -10,7 +10,9 @@ Guia rápido de Git, fluxo de trabalho e da esteira de CI/CD.
 
 ```bash
 npm install            # instala eslint + prettier
-npm run lint           # ESLint (front, js/)
+npm run dev            # servidor de desenvolvimento (Vite)
+npm run build          # checagem de tipos (tsc) + build (Vite)
+npm run lint           # ESLint (front antigo, public/js/)
 npm run format         # aplica Prettier
 npm run format:check   # checa formatação
 npm test               # node --test
