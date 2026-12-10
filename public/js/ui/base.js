@@ -78,7 +78,6 @@ function showSection(id, btn) {
       await Promise.all([reloadUsuarioSelects(), reloadLivroSelects()]);
       await renderReservas();
     },
-    multas: renderMultas,
     auditoria: async () => {
       await Promise.all([reloadAuditoriaUsuarioSelect(), popularAuditoriaFiltroAcao()]);
       await renderAuditoria();
@@ -119,7 +118,6 @@ function rerender(section) {
     exemplares: renderExemplares,
     emprestimos: renderEmprestimos,
     reservas: renderReservas,
-    multas: renderMultas,
     auditoria: renderAuditoria,
   })[section]?.();
 }
