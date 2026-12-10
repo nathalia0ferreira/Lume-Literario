@@ -1431,7 +1431,7 @@ function _chipRefreshDrop(key) {
           const id = String(a.autor_id);
           const isSel = selIds.includes(id);
           const nome = sanitize(a.nome_autor);
-          return `<div class="chip-option${isSel ? ' selected' : ''}" onclick="chipToggle('${key}','${id}','${nome.replace(/'/g, '&#039;')}')">
+          return `<div class="chip-option${isSel ? ' selected' : ''}" onclick="chipToggle('${key}','${id}','${jsAttr(a.nome_autor)}')">
                 <span class="chip-check">${isSel ? TICK : ''}</span>${nome}</div>`;
         })
         .join('');
@@ -1618,7 +1618,7 @@ function _comboRefreshDrop(key) {
           const id = String(d[fonte.idKey]);
           const nome = sanitize(d[fonte.labelKey]);
           const isSel = st.id === id;
-          return `<div class="chip-option${isSel ? ' selected' : ''}" onclick="comboSelecionar('${key}','${id}','${nome.replace(/'/g, '&#039;')}')">
+          return `<div class="chip-option${isSel ? ' selected' : ''}" onclick="comboSelecionar('${key}','${id}','${jsAttr(d[fonte.labelKey])}')">
                 <span class="chip-check">${isSel ? TICK : ''}</span>${nome}</div>`;
         })
         .join('');
@@ -2124,7 +2124,7 @@ function renderExemplaresGerenciarCards(exemplares, container) {
             ex.status !== 'Emprestado'
               ? `<button role="menuitem" onclick="${CM};abrirDetalheExemplar('${ex.exemplar_id}', true)">Ver detalhes</button>
                  <div class="action-menu-divider"></div>
-                 <button role="menuitem" onclick="${CM};abrirAlterarStatusExemplarGerenciar('${ex.exemplar_id}', '${codigoSan}', '${ex.status}')">Alterar status</button>
+                 <button role="menuitem" onclick="${CM};abrirAlterarStatusExemplarGerenciar('${ex.exemplar_id}', '${jsAttr(ex.codigo_patrimonial)}', '${ex.status}')">Alterar status</button>
                  <div class="action-menu-divider"></div>
                  <button role="menuitem" class="action-menu-item--danger" onclick="${CM};deleteExemplar('${ex.exemplar_id}', true)">Excluir</button>`
               : `<button role="menuitem" onclick="${CM};abrirDetalheExemplar('${ex.exemplar_id}', true)">Ver detalhes</button>
@@ -2861,7 +2861,7 @@ async function renderExemplares() {
         e.status !== 'Emprestado'
           ? `<button role="menuitem" onclick="${CM};abrirDetalheExemplar('${e.exemplar_id}')">Ver detalhes</button>
              <div class="action-menu-divider"></div>
-             <button role="menuitem" onclick="${CM};abrirAlterarStatusExemplarLinha('${e.exemplar_id}', '${sanitize(e.codigo_patrimonial)}', '${e.status}')">Alterar status</button>
+             <button role="menuitem" onclick="${CM};abrirAlterarStatusExemplarLinha('${e.exemplar_id}', '${jsAttr(e.codigo_patrimonial)}', '${e.status}')">Alterar status</button>
              <div class="action-menu-divider"></div>
              <button role="menuitem" class="action-menu-item--danger" onclick="${CM};deleteExemplar('${e.exemplar_id}')">Excluir</button>`
           : `<button role="menuitem" onclick="${CM};abrirDetalheExemplar('${e.exemplar_id}')">Ver detalhes</button>
