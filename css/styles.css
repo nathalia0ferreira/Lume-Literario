@@ -39,6 +39,7 @@ body.somente-leitura #meuPerfil .form-card {
 
 html {
   overflow-x: hidden;
+  overflow-x: clip; /* clip não cria contêiner de rolagem: hidden quebrava o sticky do header */
 }
 
 body {
@@ -49,6 +50,7 @@ body {
   font-size: 16px;
   line-height: 1.6;
   overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100%;
   background-image:
     radial-gradient(ellipse 120% 60% at 80% 10%, rgba(129, 1, 2, 0.04) 0%, transparent 70%),
@@ -3484,4 +3486,60 @@ mark {
   font-weight: 600;
   color: var(--text);
   margin-bottom: 4px;
+}
+
+/* ---------- Perfil no rodapé da barra lateral ---------- */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+}
+/* No celular a barra já é fixed (ver @media max-width: 900px) */
+@media (min-width: 901px) {
+  .sidebar {
+    position: sticky;
+    top: var(--header-h);
+    height: calc(100vh - var(--header-h));
+    align-self: flex-start;
+  }
+}
+.sidebar-user {
+  margin-top: auto;
+  padding: 12px;
+  border-top: 1px solid var(--border);
+}
+.sidebar-user .user-menu-btn {
+  width: 100%;
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text);
+}
+.sidebar-user .user-menu-btn:hover {
+  background: var(--white);
+  border-color: var(--gold-dark);
+}
+.sidebar-user .user-info {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+.sidebar-user .user-name {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar-user .user-role {
+  color: var(--text-muted);
+}
+.sidebar-user .user-dropdown {
+  top: auto;
+  bottom: calc(100% - 4px);
+  left: 12px;
+  right: 12px;
+}
+.sidebar-user .user-menu-btn[aria-expanded='false'] .chevron-icon {
+  transform: rotate(180deg);
+}
+.sidebar-user .user-menu-btn[aria-expanded='true'] .chevron-icon {
+  transform: none;
 }
