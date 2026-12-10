@@ -47,7 +47,7 @@ Arquitetura em camadas: o navegador **nunca** acessa o banco diretamente:
 
 ```
 Navegador (apresentação)
-   │   index.html + css/ + js/ (config, util, auth, api, repositories, services, ui, app)
+   │   React + TypeScript (src/) e telas ainda não migradas em public/js/, servidos pelo Vite
    ▼
 API (Supabase Edge Function "api")          ← valida sessão, regras de negócio, chave de serviço
    │   supabase/functions/api/index.ts
@@ -67,8 +67,11 @@ Banco de dados (PostgreSQL no Supabase)      ← RLS, views, funções, triggers
 ```
 .
 ├── index.html                 # marcação da aplicação
-├── css/styles.css             # estilos
-├── js/                        # camadas do front-end
+├── src/                       # front em React + TypeScript (telas migradas)
+│   └── main.tsx               # liga cada tela React à sua seção do index.html
+├── public/css/styles.css      # estilos
+├── public/assets/             # logos e imagens
+├── public/js/                 # front antigo (scripts clássicos), sai conforme as telas migram
 │   ├── config.js              # conexão e estado
 │   ├── util.js                # utilitários e helpers de UI
 │   ├── auth.js                # autenticação (Supabase Auth)
@@ -83,14 +86,13 @@ Banco de dados (PostgreSQL no Supabase)      ← RLS, views, funções, triggers
 ├── supabase/functions/api/    # back-end (Edge Function)
 │   └── index.ts
 ├── db/schema.sql              # estrutura completa do banco (reprodutível)
-├── assets/                    # logos e imagens
 ├── BRAND_README.md            # guia de marca
 └── README.md
 ```
 
 ## Como rodar
 
-**Pré-requisitos:** uma conta no [Supabase](https://supabase.com) e um servidor web local.
+**Pré-requisitos:** uma conta no [Supabase](https://supabase.com) e o [Node.js](https://nodejs.org) 20 ou mais novo.
 
 1. **Clone o repositório.**
 2. **Banco:** crie um projeto no Supabase e rode o conteúdo de `db/schema.sql` no SQL Editor.
@@ -100,12 +102,13 @@ Banco de dados (PostgreSQL no Supabase)      ← RLS, views, funções, triggers
    ```
 4. **Usuário:** crie um usuário em _Authentication → Users_ (ex.: `adminlume@lume.local`).
    No login, basta digitar o nome de usuário (o domínio é completado automaticamente).
-5. **Front-end:** em `js/config.js`, ajuste `SUPA_URL` e `SUPA_KEY` (a chave **anônima** do projeto).
-6. **Sirva os arquivos** (não abra via `file://` — use um servidor):
+5. **Front-end:** em `public/js/config.js`, ajuste `SUPA_URL` e `SUPA_KEY` (a chave **anônima** do projeto).
+6. **Rode o front** (ou dê dois cliques em `Abrir-Lume.bat`):
    ```bash
-   python -m http.server 8000
+   npm install
+   npm run dev
    ```
-   Acesse `http://localhost:8000`.
+   Acesse `http://localhost:3050`.
 
 ## Segurança
 
@@ -123,7 +126,9 @@ Banco de dados (PostgreSQL no Supabase)      ← RLS, views, funções, triggers
 ## Desenvolvimento e CI/CD
 
 ```bash
-npm install          # eslint + prettier
+npm install          # dependências
+npm run dev          # servidor de desenvolvimento (Vite)
+npm run build        # checagem de tipos + build de produção em dist/
 npm run lint         # análise estática
 npm run format:check # checagem de formatação (Prettier)
 npm test             # testes (node --test)
@@ -146,7 +151,7 @@ Como atribuir papéis e trocar a senha do admin: ver [`OPERATIONS.md`](OPERATION
 
 ## Roadmap
 
-**Concluído:** paginação e busca **no servidor**; Git + CI/CD (GitHub Actions) + homologação; **perfis de acesso** (admin/bibliotecário/consulta); testes + lint/format + **build** (esbuild); **observabilidade** de erros (`log_erro`).
+**Concluído:** paginação e busca **no servidor**; Git + CI/CD (GitHub Actions) + homologação; **perfis de acesso** (admin/bibliotecário/consulta); testes + lint/format + **build** (Vite); **observabilidade** de erros (`log_erro`).
 
 **Ações de painel pendentes** (em [`OPERATIONS.md`](OPERATIONS.md)): ativar proteção contra senha vazada (HIBP) + senha forte; validar backup/PITR e alertas.
 

@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "lume",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["--yes", "http-server", "-p", "3050", "-c-1", "--silent"],
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
       "port": 3050
     }
   ]
