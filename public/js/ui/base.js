@@ -78,16 +78,6 @@ function showSection(id, btn) {
       await Promise.all([reloadUsuarioSelects(), reloadLivroSelects()]);
       await renderReservas();
     },
-    perfis: () => {
-      // Mesmo padrão de reservas: filtro por tipo começa limpo a cada
-      // entrada na tela (18/07/2026, feedback de design).
-      perfilFiltroTipo = null;
-      ['pfKpiAdminCard', 'pfKpiBiblioCard', 'pfKpiConsultaCard', 'pfKpiPendentesCard'].forEach((id) =>
-        document.getElementById(id)?.classList.remove('usuarios-kpi-selecionado'),
-      );
-      aoEscolherPapelPerfil();
-      renderPerfis();
-    },
   };
   // Retorna a promise do carregamento da seção para quem precisar aguardá-la
   // (ex.: novaAcaoParaLeitor, que só pode pré-preencher o leitor depois que
