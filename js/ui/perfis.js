@@ -40,6 +40,8 @@ function filtrarPerfisPorTipo(tipo) {
   marcar('pfKpiConsultaCard', perfilFiltroTipo === 'consulta');
   marcar('pfKpiPendentesCard', perfilFiltroTipo === 'pendente');
   renderizarLinhasPerfis();
+  // A tabela fica abaixo do formulário "Conceder acesso"; sem rolar, o filtro parece não fazer nada.
+  if (perfilFiltroTipo) document.getElementById('perfisTable').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 const perfisBadgeCor = { admin: 'danger', bibliotecario: 'info', consulta: 'warning' };
