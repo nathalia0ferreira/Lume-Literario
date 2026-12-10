@@ -11,6 +11,6 @@ declare global {
   function apiWrite(action: string, payload?: object): Promise<{ ok: boolean; message: string }>;
   let papelAtual: 'admin' | 'bibliotecario' | 'consulta';
   interface Window {
-    lumeReact: { montar(secao: string): boolean };
+    lumeReact: { montar(secao: string, dados?: object): boolean };
   }
 }

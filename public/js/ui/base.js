@@ -23,7 +23,8 @@ let _chartDisp = null,
   _chartCat = null;
 
 /* ---------- Navegação ---------- */
-function showSection(id, btn) {
+// dados: valores iniciais para uma tela React (ex.: leitor já escolhido vindo de outra tela).
+function showSection(id, btn, dados) {
   document.querySelectorAll('.section').forEach((s) => s.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach((t) => {
     t.classList.remove('active');
@@ -39,7 +40,7 @@ function showSection(id, btn) {
     document.getElementById('sidebar').classList.add('collapsed');
   }
   pageState[id] = 1;
-  if (window.lumeReact?.montar(id)) return Promise.resolve();
+  if (window.lumeReact?.montar(id, dados)) return Promise.resolve();
   const map = {
     dashboard: renderDashboard,
     usuarios: () => {
@@ -60,23 +61,6 @@ function showSection(id, btn) {
       if (btnNovo) btnNovo.style.display = podeEscrever() ? '' : 'none';
       await Promise.all([reloadUsuarioSelects(), reloadExemplarSelects(), reloadLivroSelects()]);
       await renderEmprestimos();
-    },
-    reservas: async () => {
-      resetLeitorFixo('reserva');
-      const resumo = document.getElementById('reservaResumoLivro');
-      if (resumo) {
-        resumo.style.display = 'none';
-        resumo.innerHTML = '';
-      }
-      // Filtro por status (18/07/2026) começa limpo a cada entrada na tela —
-      // evita o bibliotecário voltar para Reservas e achar que a tabela está
-      // incompleta por causa de um filtro esquecido da visita anterior.
-      reservaFiltroStatus = null;
-      document.getElementById('rKpiAtivasCard')?.classList.remove('usuarios-kpi-selecionado');
-      document.getElementById('rKpiAtendidasCard')?.classList.remove('usuarios-kpi-selecionado');
-      loadReservasKpis();
-      await Promise.all([reloadUsuarioSelects(), reloadLivroSelects()]);
-      await renderReservas();
     },
   };
   // Retorna a promise do carregamento da seção para quem precisar aguardá-la
@@ -103,7 +87,6 @@ function rerender(section) {
     livros: renderLivros,
     exemplares: renderExemplares,
     emprestimos: renderEmprestimos,
-    reservas: renderReservas,
   })[section]?.();
 }
 
@@ -136,7 +119,7 @@ async function reloadUsuarioSelects() {
   }
   _leitoresAtivosData = data || [];
   popularSelect(
-    ['emprestimoUsuario', 'reservaUsuario'],
+    'emprestimoUsuario',
     _leitoresAtivosData,
     (u) => `<option value="${u.usuario_id}">${sanitize(u.nome)}</option>`,
   );
@@ -190,7 +173,7 @@ async function reloadLivroSelects() {
   }
   _livrosBasicoData = data || [];
   popularSelect(
-    ['exemplarLivro', 'reservaLivro', 'emprestimoLivro'],
+    ['exemplarLivro', 'emprestimoLivro'],
     _livrosBasicoData,
     (l) => `<option value="${l.livro_id}">${sanitize(l.titulo)}</option>`,
   );
@@ -294,14 +277,10 @@ async function loadSelects() {
     '<option value="">Selecione...</option>' +
     (usus.data || []).map((u) => `<option value="${u.usuario_id}">${sanitize(u.nome)}</option>`).join('');
   document.getElementById('emprestimoUsuario').innerHTML = usuOpts;
-  document.getElementById('reservaUsuario').innerHTML = usuOpts;
   // #emprestimoExemplar não é mais populado aqui: desde o redesenho da tela
   // de Empréstimos (14/07/2026) ele é preenchido dinamicamente por
   // popularExemplarPorLivro(), filtrado pelo livro escolhido na cascata do
   // modal "Novo Empréstimo" — ver reloadExemplarSelects()/abrirModalNovoEmprestimo().
-  document.getElementById('reservaLivro').innerHTML =
-    '<option value="">Selecione...</option>' +
-    (livs.data || []).map((l) => `<option value="${l.livro_id}">${sanitize(l.titulo)}</option>`).join('');
 }
 
 /* ---------- Skeleton comum das telas paginadas (tabela + busca + paginação) ---------- */

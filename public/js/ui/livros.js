@@ -611,11 +611,7 @@ async function novaReservaDoLivro() {
   const livroId = _livroDetalheId;
   if (!livroId) return;
   fecharModal('modalDetalhesLivro');
-  await showSection('reservas', document.getElementById('nav-reservas'));
-  const selLivro = document.getElementById('reservaLivro');
-  if (selLivro) selLivro.value = livroId;
-  await aoEscolherLivroReserva();
-  setTimeout(() => document.getElementById('reservaUsuario')?.focus(), 100);
+  await showSection('reservas', document.getElementById('nav-reservas'), { livroId });
 }
 
 function deleteLivro(id) {

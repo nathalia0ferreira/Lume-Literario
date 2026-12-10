@@ -825,103 +825,7 @@
           </section>
 
           <!-- RESERVAS -->
-          <section id="reservas" class="section" role="tabpanel">
-            <div class="page-header"><h2>Reservas</h2></div>
-            <div id="reservaAlert" aria-live="polite"></div>
-
-            <!-- KPIs (17/07/2026, feedback de design) — reaproveita o mesmo
-                 componente visual de cartões usado nos KPIs de Leitores.
-                 18/07/2026: os dois primeiros cartões viraram botões
-                 clicáveis que filtram a tabela por status (ver
-                 filtrarReservasPorStatus em js/ui.js); "Livro mais
-                 reservado" ganhou um segundo cartão. -->
-            <div class="usuarios-kpis" id="reservasKpis">
-              <button
-                type="button"
-                class="usuarios-kpi-card usuarios-kpi-clicavel"
-                id="rKpiAtivasCard"
-                onclick="filtrarReservasPorStatus('Ativa')"
-              >
-                <span class="usuarios-kpi-num" id="rKpiAtivas">—</span>
-                <span class="usuarios-kpi-label">Reservas ativas</span>
-              </button>
-              <button
-                type="button"
-                class="usuarios-kpi-card usuarios-kpi-verde usuarios-kpi-clicavel"
-                id="rKpiAtendidasCard"
-                onclick="filtrarReservasPorStatus('Atendida')"
-              >
-                <span class="usuarios-kpi-num" id="rKpiAtendidas">—</span>
-                <span class="usuarios-kpi-label">Atendidas</span>
-              </button>
-              <div class="usuarios-kpi-card usuarios-kpi-muted">
-                <span class="usuarios-kpi-num usuarios-kpi-num-texto" id="rKpiMaisReservadoTitulo">—</span>
-                <span class="usuarios-kpi-subtexto" id="rKpiMaisReservadoContagem"></span>
-                <span class="usuarios-kpi-label">Livro mais reservado</span>
-              </div>
-            </div>
-
-            <div class="form-card">
-              <h3>Nova Reserva</h3>
-              <div class="form-grid">
-                <!-- Livro antes de Leitor (17/07/2026, feedback de design):
-                     o bibliotecário normalmente recebe o pedido pelo título
-                     do livro ("quero reservar Código Limpo"), não pelo leitor
-                     — inverter a ordem segue o fluxo real de atendimento. -->
-                <div class="form-group">
-                  <label for="reservaLivro">Livro *</label
-                  ><select id="reservaLivro" onchange="aoEscolherLivroReserva()">
-                    <option value="">Selecione...</option>
-                  </select>
-                </div>
-                <div class="emprestimo-resumo-livro col-full" id="reservaResumoLivro" style="display: none"></div>
-                <div class="form-group">
-                  <label for="reservaUsuario">Leitor *</label
-                  ><select id="reservaUsuario">
-                    <option value="">Selecione...</option>
-                  </select>
-                  <div class="leitor-fixo" id="reservaUsuarioFixo" style="display: none">
-                    <span class="leitor-fixo-nome" id="reservaUsuarioFixoNome"></span>
-                    <button type="button" class="leitor-fixo-alterar" onclick="alterarLeitorFixo('reserva')">
-                      Alterar
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <button class="btn btn-primary" id="btnCadReserva" onclick="createReserva()">Criar Reserva</button>
-            </div>
-            <h3>Lista de Reservas</h3>
-            <div class="search-row">
-              <input
-                type="search"
-                id="reservasSearch"
-                placeholder="Buscar por livro ou leitor..."
-                oninput="filterTable('reservas')"
-                aria-label="Buscar reserva"
-              />
-              <span class="search-hint" id="reservasHint" aria-live="polite"></span>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Livro</th>
-                    <th scope="col">Leitor</th>
-                    <th scope="col">Fila</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Reserva em</th>
-                    <th scope="col">Ações</th>
-                  </tr>
-                </thead>
-                <tbody id="reservasTable">
-                  <tr>
-                    <td colspan="6" class="loading">Carregando...</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div id="reservasPagination"></div>
-          </section>
+          <section id="reservas" class="section" role="tabpanel"></section>
 
           <!-- MULTAS -->
           <section id="multas" class="section" role="tabpanel"></section>
@@ -2358,46 +2262,6 @@
       </div>
     </div>
 
-    <!-- MODAL — Detalhes da Reserva (18/07/2026, feedback de design): mostra
-         a fila completa do livro (não cabia na tabela sem virar a mesma
-         "coluna de resumo" que o Achado 33 removeu de Exemplares) -->
-    <div
-      id="modalDetalheReserva"
-      class="modal-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modalDetalheReservaTitulo"
-    >
-      <div class="modal-box">
-        <h3 id="modalDetalheReservaTitulo">Detalhes da Reserva</h3>
-        <div class="detalhe-grid">
-          <div class="detalhe-item">
-            <span class="detalhe-label">Livro</span>
-            <span class="detalhe-valor" id="resDetalheLivro"></span>
-          </div>
-          <div class="detalhe-item">
-            <span class="detalhe-label">Leitor</span>
-            <span class="detalhe-valor" id="resDetalheLeitor"></span>
-          </div>
-          <div class="detalhe-item">
-            <span class="detalhe-label">Status</span>
-            <span class="detalhe-valor" id="resDetalheStatus"></span>
-          </div>
-          <div class="detalhe-item">
-            <span class="detalhe-label">Reserva em</span>
-            <span class="detalhe-valor" id="resDetalheData"></span>
-          </div>
-        </div>
-        <div class="dashboard-block" id="resDetalheFilaBloco" style="display: none">
-          <h4 class="livro-secao-titulo" id="resDetalheFilaTitulo">Fila completa</h4>
-          <div class="livro-reservas-lista" id="resDetalheFila"></div>
-        </div>
-        <div class="modal-actions" id="resDetalheAcoes">
-          <button class="btn btn-danger btn-sm" onclick="fecharModal('modalDetalheReserva')">Fechar</button>
-        </div>
-      </div>
-    </div>
-
     <!-- Tela de login -->
     <div id="loginOverlay" class="login-screen active">
       <div class="login-card">
@@ -2514,7 +2378,6 @@
     <script src="js/ui/livros.js"></script>
     <script src="js/ui/exemplares.js"></script>
     <script src="js/ui/emprestimos.js"></script>
-    <script src="js/ui/reservas.js"></script>
     <script src="js/ui/meu-perfil.js"></script>
     <script src="js/app.js"></script>
     <script type="module" src="/src/main.tsx"></script>

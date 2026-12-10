@@ -172,52 +172,6 @@ async function aoEscolherLivroEmprestimo() {
         <span class="emprestimo-resumo-item"><strong>${data.reservas}</strong> reserva(s) ativa(s)</span>
     `;
 }
-// Mesmo painel de disponibilidade do modal "Novo Empréstimo" (item 13 de
-// 14/07/2026), reaproveitado no formulário de Nova Reserva (17/07/2026,
-// feedback de design) — ver aoEscolherLivroEmprestimo() acima. Aqui não há
-// cascata de exemplar (reserva não escolhe exemplar específico), só o
-// resumo de disponibilidade para o bibliotecário decidir com contexto.
-// 18/07/2026, "minha maior sugestão" da rodada seguinte: passou a mostrar
-// também a previsão de devolução (só quando não há exemplar disponível
-// agora — é o dado que importa nesse caso) e a fila atual por nome (evita
-// reserva duplicada e responde "quem já está esperando" sem sair do
-// formulário).
-async function aoEscolherLivroReserva() {
-  const livroId = raw('reservaLivro');
-  const resumo = document.getElementById('reservaResumoLivro');
-  if (!resumo) return;
-  if (!livroId) {
-    resumo.style.display = 'none';
-    resumo.innerHTML = '';
-    return;
-  }
-  resumo.style.display = '';
-  resumo.innerHTML = '<span class="emprestimo-resumo-carregando">Carregando disponibilidade...</span>';
-  const { data, error } = await LivroDisponibilidadeRepo.resumo(livroId);
-  if (error || !data) {
-    resumo.style.display = 'none';
-    resumo.innerHTML = '';
-    return;
-  }
-  const previsao =
-    data.disponiveis === 0 && data.proximaDevolucao
-      ? `<span class="emprestimo-resumo-item emprestimo-resumo-linha-cheia">Última devolução prevista: <strong>${fmtData(data.proximaDevolucao)}</strong></span>`
-      : '';
-  const fila = (data.fila || []).length
-    ? `<div class="emprestimo-resumo-linha-cheia">
-             <span class="emprestimo-resumo-item"><strong>Fila atual</strong></span>
-             <ol class="reserva-fila-lista">
-                 ${data.fila.map((r) => `<li>${sanitize(r.usuario_nome || '—')}</li>`).join('')}
-             </ol>
-         </div>`
-    : '';
-  resumo.innerHTML = `
-        <span class="emprestimo-resumo-item"><strong>${data.disponiveis}</strong> disponível(is)</span>
-        <span class="emprestimo-resumo-item"><strong>${data.emprestados}</strong> emprestado(s)</span>
-        <span class="emprestimo-resumo-item"><strong>${data.reservas}</strong> reserva(s) ativa(s)</span>
-        ${previsao}${fila}
-    `;
-}
 async function createEmprestimo() {
   if (pendingOp) return;
   const usuario_id = raw('emprestimoUsuario');
