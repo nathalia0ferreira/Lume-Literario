@@ -924,42 +924,7 @@
           </section>
 
           <!-- MULTAS -->
-          <section id="multas" class="section" role="tabpanel">
-            <div class="page-header"><h2>Multas</h2></div>
-            <div id="multaAlert" aria-live="polite"></div>
-            <div class="search-row">
-              <input
-                type="search"
-                id="multasSearch"
-                placeholder="Buscar em todos os registros..."
-                oninput="filterTable('multas')"
-                aria-label="Buscar multa"
-              />
-              <span class="search-hint" id="multasHint" aria-live="polite"></span>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">ID</th>
-                    <th scope="col">Leitor</th>
-                    <th scope="col">Livro</th>
-                    <th scope="col">Dias Atraso</th>
-                    <th scope="col">Valor/Dia</th>
-                    <th scope="col">Total</th>
-                    <th scope="col">Situação</th>
-                    <th scope="col">Ações</th>
-                  </tr>
-                </thead>
-                <tbody id="multasTable">
-                  <tr>
-                    <td colspan="8" class="loading">Carregando...</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div id="multasPagination"></div>
-          </section>
+          <section id="multas" class="section" role="tabpanel"></section>
 
           <!-- AUDITORIA (RBAC — oculta para o papel 'consulta') -->
           <section id="auditoria" class="section" role="tabpanel">
@@ -2844,7 +2809,6 @@
     <script src="js/ui/exemplares.js"></script>
     <script src="js/ui/emprestimos.js"></script>
     <script src="js/ui/reservas.js"></script>
-    <script src="js/ui/multas.js"></script>
     <script src="js/ui/auditoria.js"></script>
     <script src="js/ui/perfis.js"></script>
     <script src="js/ui/meu-perfil.js"></script>
