@@ -3446,3 +3446,42 @@ mark {
   border-radius: 2px;
   padding: 0 1px;
 }
+
+/* ---------- Utilitários (substituem estilos inline do HTML/JS) ---------- */
+.col-full {
+  grid-column: 1 / -1;
+}
+.icon-16 {
+  width: 16px;
+  height: 16px;
+}
+.chip-tick {
+  width: 10px;
+  height: 7px;
+}
+.text-sm {
+  font-size: 13px;
+}
+.mt-8 {
+  margin-top: 8px;
+}
+.mb-16 {
+  margin-bottom: 16px;
+}
+.mb-18 {
+  margin-bottom: 18px;
+}
+.form-grid.form-grid-1col {
+  grid-template-columns: 1fr;
+}
+.label-plain {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.perfil-foto-titulo {
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}

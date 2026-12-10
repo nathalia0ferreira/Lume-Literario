@@ -85,7 +85,7 @@ async function renderUsuarios() {
     },
     emptyMsg: `
             <strong>Nenhum leitor encontrado.</strong><br>
-            <span style="font-size:13px">Tente ajustar os filtros ou cadastre um novo leitor.</span>
+            <span class="text-sm">Tente ajustar os filtros ou cadastre um novo leitor.</span>
         `,
     rowFn: (u) => {
       const id = u.usuario_id;
