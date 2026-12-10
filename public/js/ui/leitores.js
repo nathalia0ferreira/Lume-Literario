@@ -39,35 +39,6 @@ async function loadUsuariosKpis() {
   set('uKpiComEmprestimos', data.comEmprestimosAtivos);
   set('uKpiComMultas', data.comMultasPendentes);
 }
-// KPIs do topo da tela de Reservas (17/07/2026, feedback de design) — mesmo
-// padrão de loadUsuariosKpis. 18/07/2026: "Livro mais reservado" passou a
-// mostrar título e contagem em duas linhas (mais legível que "1984 (3)"), e
-// os cartões "Reservas ativas"/"Atendidas" viraram filtros clicáveis da
-// tabela abaixo (ver filtrarReservasPorStatus/reservaFiltroStatus).
-async function loadReservasKpis() {
-  const { data } = await ReservaRepo.stats();
-  if (!data) return;
-  const set = (id, v) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = v ?? '—';
-  };
-  set('rKpiAtivas', data.ativas);
-  set('rKpiAtendidas', data.atendidas);
-  const top = data.livroMaisReservado;
-  set('rKpiMaisReservadoTitulo', top ? top.titulo : '—');
-  set('rKpiMaisReservadoContagem', top ? `${top.total} reserva${top.total === 1 ? '' : 's'}` : '');
-}
-// Filtro por status via clique nos KPIs (18/07/2026, feedback de design) —
-// clicar de novo no mesmo cartão limpa o filtro (alterna, não só liga).
-let reservaFiltroStatus = null;
-function filtrarReservasPorStatus(status) {
-  reservaFiltroStatus = reservaFiltroStatus === status ? null : status;
-  const marcar = (id, ativo) => document.getElementById(id)?.classList.toggle('usuarios-kpi-selecionado', ativo);
-  marcar('rKpiAtivasCard', reservaFiltroStatus === 'Ativa');
-  marcar('rKpiAtendidasCard', reservaFiltroStatus === 'Atendida');
-  pageState.reservas = 1;
-  renderReservas();
-}
 async function renderUsuarios() {
   const term = searchTerm('usuariosSearch');
   const status = document.getElementById('filtroStatusUsuarios')?.value || '';
@@ -682,9 +653,9 @@ async function novaAcaoParaLeitor(tipo) {
     fixarLeitorNoFormulario('emprestimo', leitorId, leitorNome);
     setTimeout(() => document.getElementById('emprestimoLivro')?.focus(), 100);
   } else {
-    await showSection('reservas', document.getElementById('nav-reservas'));
-    fixarLeitorNoFormulario('reserva', leitorId, leitorNome);
-    document.getElementById('reservaLivro')?.focus();
+    await showSection('reservas', document.getElementById('nav-reservas'), {
+      leitor: { id: leitorId, nome: leitorNome },
+    });
   }
 }
 

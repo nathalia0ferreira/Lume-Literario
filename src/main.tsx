@@ -3,15 +3,22 @@ import { createRoot, type Root } from 'react-dom/client';
 import { Auditoria } from './telas/Auditoria';
 import { Multas } from './telas/Multas';
 import { Perfis } from './telas/Perfis';
+import { Reservas } from './telas/Reservas';
 
 // Telas já migradas: id da <section> no index.html -> componente. A navegação antiga
 // (showSection em public/js/ui/base.js) chama montar() e só usa o código antigo se a tela não estiver aqui.
-const telas: Record<string, ComponentType> = { multas: Multas, auditoria: Auditoria, perfis: Perfis };
+// any: cada tela define os próprios dados iniciais (ex.: ReservasProps).
+const telas: Record<string, ComponentType<any>> = {
+  multas: Multas,
+  auditoria: Auditoria,
+  perfis: Perfis,
+  reservas: Reservas,
+};
 
 const raizes = new Map<string, Root>();
 
 window.lumeReact = {
-  montar(secao) {
+  montar(secao, dados) {
     const Tela = telas[secao];
     const el = document.getElementById(secao);
     if (!Tela || !el) return false;
@@ -21,7 +28,7 @@ window.lumeReact = {
       raizes.set(secao, raiz);
     }
     // key nova a cada entrada: a tela recarrega os dados como a versão antiga fazia.
-    raiz.render(<Tela key={Date.now()} />);
+    raiz.render(<Tela key={Date.now()} {...dados} />);
     return true;
   },
 };
