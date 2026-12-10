@@ -75,7 +75,10 @@ Banco de dados (PostgreSQL no Supabase)      ← RLS, views, funções, triggers
 │   ├── api.js                 # cliente único da API
 │   ├── repositories.js        # leitura (via API)
 │   ├── services.js            # escrita (via API)
-│   ├── ui.js                  # renderização e handlers
+│   ├── ui/                    # renderização e handlers, um arquivo por tela
+│   │   ├── base.js            # formatadores, navegação, selects, paginação
+│   │   ├── seletores.js       # seletores de autor/categoria/editora
+│   │   └── painel.js, livros.js, exemplares.js, ...
 │   └── app.js                 # inicialização e gate de login
 ├── supabase/functions/api/    # back-end (Edge Function)
 │   └── index.ts
