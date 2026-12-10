@@ -1062,102 +1062,7 @@
             <!-- /perfil-layout -->
           </section>
 
-          <section id="perfis" class="section" role="tabpanel">
-            <!-- Redesenho de 18/07/2026 (feedback de design): título/rótulos
-                 menos técnicos, KPIs clicáveis (mesmo padrão de Reservas,
-                 Achado 34), descrição do papel no formulário, tabela enxuta
-                 (Email/Papel/Status/Último acesso) com linha clicável — o
-                 detalhe completo (Criado em/Criado por) e as ações (Alterar
-                 papel/Copiar e-mail/Reenviar convite/Remover) vivem no novo
-                 modalDetalhePerfil, não numa coluna de tabela nem num menu
-                 "⋮" — mesma filosofia lista-mínima/detalhe-completo já
-                 aplicada em Exemplares (Achado 33) e Reservas (Achado 34). -->
-            <div class="page-header">
-              <div>
-                <h2>Perfis e Permissões</h2>
-                <p class="page-subtitle">Gerencie os acessos ao sistema.</p>
-              </div>
-            </div>
-            <div id="perfilAlert" aria-live="polite"></div>
-
-            <div class="usuarios-kpis" id="perfisKpis">
-              <button
-                type="button"
-                class="usuarios-kpi-card usuarios-kpi-clicavel"
-                id="pfKpiAdminCard"
-                onclick="filtrarPerfisPorTipo('admin')"
-              >
-                <span class="usuarios-kpi-num" id="pfKpiAdmin">—</span>
-                <span class="usuarios-kpi-label">Administradores</span>
-              </button>
-              <button
-                type="button"
-                class="usuarios-kpi-card usuarios-kpi-clicavel"
-                id="pfKpiBiblioCard"
-                onclick="filtrarPerfisPorTipo('bibliotecario')"
-              >
-                <span class="usuarios-kpi-num" id="pfKpiBiblio">—</span>
-                <span class="usuarios-kpi-label">Bibliotecários</span>
-              </button>
-              <button
-                type="button"
-                class="usuarios-kpi-card usuarios-kpi-clicavel"
-                id="pfKpiConsultaCard"
-                onclick="filtrarPerfisPorTipo('consulta')"
-              >
-                <span class="usuarios-kpi-num" id="pfKpiConsulta">—</span>
-                <span class="usuarios-kpi-label">Consulta</span>
-              </button>
-              <button
-                type="button"
-                class="usuarios-kpi-card usuarios-kpi-muted usuarios-kpi-clicavel"
-                id="pfKpiPendentesCard"
-                onclick="filtrarPerfisPorTipo('pendente')"
-              >
-                <span class="usuarios-kpi-num" id="pfKpiPendentes">—</span>
-                <span class="usuarios-kpi-label">Convites pendentes</span>
-              </button>
-            </div>
-
-            <div class="form-card">
-              <h3>Conceder acesso</h3>
-              <div class="form-grid">
-                <div class="form-group">
-                  <label for="perfilEmail">E-mail do usuário *</label>
-                  <input type="email" id="perfilEmail" autocomplete="off" placeholder="pessoa@lume.local" />
-                  <small>Se ainda não existir perfil, ele é criado; o vínculo é feito no próximo login.</small>
-                </div>
-                <div class="form-group">
-                  <label for="perfilPapel">Papel *</label>
-                  <select id="perfilPapel" onchange="aoEscolherPapelPerfil()">
-                    <option value="consulta">Consulta</option>
-                    <option value="bibliotecario">Bibliotecário</option>
-                    <option value="admin">Administrador</option>
-                  </select>
-                  <small id="perfilPapelDescricao"></small>
-                </div>
-              </div>
-              <button class="btn btn-primary" id="btnDefinirPapel" onclick="definirPapel()">Conceder acesso</button>
-            </div>
-            <h3>Perfis Cadastrados</h3>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Email</th>
-                    <th scope="col">Papel</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Último acesso</th>
-                  </tr>
-                </thead>
-                <tbody id="perfisTable">
-                  <tr>
-                    <td colspan="4" class="loading">Carregando...</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <section id="perfis" class="section" role="tabpanel"></section>
         </main>
       </div>
       <!-- /.app-body -->
@@ -2493,54 +2398,6 @@
       </div>
     </div>
 
-    <!-- MODAL — Detalhes do Perfil (18/07/2026, feedback de design): Criado
-         em/Criado por só aparecem aqui (não na tabela); as ações
-         (Alterar papel/Copiar e-mail/Reenviar convite/Remover) também
-         vivem no modal — mesma filosofia lista-mínima/detalhe-completo do
-         Achado 33, escolhida no lugar do menu "⋮" sugerido, para manter
-         consistência com o padrão do resto do Lume (nenhuma outra tela usa
-         menu de contexto; todas usam clique na linha → modal). -->
-    <div
-      id="modalDetalhePerfil"
-      class="modal-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modalDetalhePerfilTitulo"
-    >
-      <div class="modal-box">
-        <h3 id="modalDetalhePerfilTitulo">Detalhes do Perfil</h3>
-        <div class="detalhe-grid">
-          <div class="detalhe-item">
-            <span class="detalhe-label">Email</span>
-            <span class="detalhe-valor" id="pfDetalheEmail"></span>
-          </div>
-          <div class="detalhe-item">
-            <span class="detalhe-label">Papel</span>
-            <span class="detalhe-valor" id="pfDetalhePapel"></span>
-          </div>
-          <div class="detalhe-item">
-            <span class="detalhe-label">Status</span>
-            <span class="detalhe-valor" id="pfDetalheStatus"></span>
-          </div>
-          <div class="detalhe-item">
-            <span class="detalhe-label">Último acesso</span>
-            <span class="detalhe-valor" id="pfDetalheUltimoAcesso"></span>
-          </div>
-          <div class="detalhe-item">
-            <span class="detalhe-label">Criado em</span>
-            <span class="detalhe-valor" id="pfDetalheCriadoEm"></span>
-          </div>
-          <div class="detalhe-item">
-            <span class="detalhe-label">Criado por</span>
-            <span class="detalhe-valor" id="pfDetalheCriadoPor"></span>
-          </div>
-        </div>
-        <div class="modal-actions" id="pfDetalheAcoes">
-          <button class="btn btn-danger btn-sm" onclick="fecharModal('modalDetalhePerfil')">Fechar</button>
-        </div>
-      </div>
-    </div>
-
     <!-- Tela de login -->
     <div id="loginOverlay" class="login-screen active">
       <div class="login-card">
@@ -2658,7 +2515,6 @@
     <script src="js/ui/exemplares.js"></script>
     <script src="js/ui/emprestimos.js"></script>
     <script src="js/ui/reservas.js"></script>
-    <script src="js/ui/perfis.js"></script>
     <script src="js/ui/meu-perfil.js"></script>
     <script src="js/app.js"></script>
     <script type="module" src="/src/main.tsx"></script>
