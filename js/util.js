@@ -13,6 +13,12 @@ function sanitize(v) {
     .replace(/'/g, '&#039;');
 }
 
+// Texto dentro de string JS entre aspas simples num atributo on*="...": o navegador
+// decodifica as entidades HTML antes de rodar o JS, então sanitize() sozinho não basta.
+function jsAttr(v) {
+  return sanitize(String(v ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, '\\n'));
+}
+
 // Normalização "espelho" (acento + caixa) de normalizar_busca() no banco —
 // mas sem colapsar espaços, para preservar 1:1 o comprimento de caracteres
 // com o texto original e permitir mapear a posição do match de volta ao
