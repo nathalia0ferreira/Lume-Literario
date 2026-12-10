@@ -1,10 +1,11 @@
 import { type ComponentType } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { Auditoria } from './telas/Auditoria';
 import { Multas } from './telas/Multas';
 
 // Telas já migradas: id da <section> no index.html -> componente. A navegação antiga
 // (showSection em public/js/ui/base.js) chama montar() e só usa o código antigo se a tela não estiver aqui.
-const telas: Record<string, ComponentType> = { multas: Multas };
+const telas: Record<string, ComponentType> = { multas: Multas, auditoria: Auditoria };
 
 const raizes = new Map<string, Root>();
 

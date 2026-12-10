@@ -78,10 +78,6 @@ function showSection(id, btn) {
       await Promise.all([reloadUsuarioSelects(), reloadLivroSelects()]);
       await renderReservas();
     },
-    auditoria: async () => {
-      await Promise.all([reloadAuditoriaUsuarioSelect(), popularAuditoriaFiltroAcao()]);
-      await renderAuditoria();
-    },
     perfis: () => {
       // Mesmo padrão de reservas: filtro por tipo começa limpo a cada
       // entrada na tela (18/07/2026, feedback de design).
@@ -118,7 +114,6 @@ function rerender(section) {
     exemplares: renderExemplares,
     emprestimos: renderEmprestimos,
     reservas: renderReservas,
-    auditoria: renderAuditoria,
   })[section]?.();
 }
 
@@ -318,51 +313,6 @@ async function loadSelects() {
     '<option value="">Selecione...</option>' +
     (livs.data || []).map((l) => `<option value="${l.livro_id}">${sanitize(l.titulo)}</option>`).join('');
 }
-
-// Rótulos em português para o campo `acao` do log de auditoria (log_auditoria).
-// Usado tanto no Painel Geral (indiretamente, via Auditoria) quanto na própria
-// página de Auditoria — ver renderAuditoriaTimeline().
-const ACAO_PT = {
-  'usuario.criar': 'Leitor cadastrado',
-  'usuario.atualizar': 'Leitor atualizado',
-  'usuario.inativar': 'Leitor inativado',
-  'usuario.reativar': 'Leitor reativado',
-  'livro.criar': 'Livro cadastrado',
-  'livro.atualizar': 'Livro atualizado',
-  'livro.excluir': 'Livro excluído',
-  'exemplar.criar': 'Exemplar cadastrado',
-  'exemplar.status': 'Status de exemplar atualizado',
-  // 'exemplar.excluir' faltava neste mapa desde que a ação foi criada
-  // (reforma da tela de Exemplares, 16/07/2026) — corrigido ao mexer neste
-  // mapa para a criação rápida de dados auxiliares (17/07/2026).
-  'exemplar.excluir': 'Exemplar excluído',
-  'emprestimo.criar': 'Empréstimo registrado',
-  'emprestimo.devolver': 'Livro devolvido',
-  'reserva.criar': 'Reserva criada',
-  'reserva.status': 'Reserva atualizada',
-  'multa.pagar': 'Multa paga',
-  'perfil.definir': 'Papel de acesso definido',
-  'perfil.atualizar': 'Perfil próprio atualizado',
-  // Criação rápida de dados auxiliares (17/07/2026) — categoria/editora/autor
-  // criados a partir do modal de cadastro de Livro.
-  'categoria.criar': 'Categoria cadastrada',
-  'editora.criar': 'Editora cadastrada',
-  'autor.criar': 'Autor cadastrado',
-};
-// Rótulos em português para o campo `entidade` do log de auditoria — usado
-// tanto na tabela da página Auditoria quanto no filtro "Entidade".
-const ENTIDADE_PT = {
-  usuario: 'Leitor',
-  livro: 'Livro',
-  exemplar: 'Exemplar',
-  emprestimo: 'Empréstimo',
-  reserva: 'Reserva',
-  multa: 'Multa',
-  app_perfil: 'Perfil de acesso',
-  categoria: 'Categoria',
-  editora: 'Editora',
-  autor: 'Autor',
-};
 
 /* ---------- Skeleton comum das telas paginadas (tabela + busca + paginação) ---------- */
 // Extraído das seis funções render* (leitores, livros, exemplares, empréstimos,
