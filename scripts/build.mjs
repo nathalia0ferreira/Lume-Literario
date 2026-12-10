@@ -17,7 +17,21 @@ const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(raiz, 'dist');
 
 // Ordem de carregamento (igual à do index.html)
-const ordem = ['config', 'util', 'auth', 'api', 'repositories', 'services', 'ui', 'app'];
+const telas = [
+  'base',
+  'painel',
+  'leitores',
+  'seletores',
+  'livros',
+  'exemplares',
+  'emprestimos',
+  'reservas',
+  'multas',
+  'auditoria',
+  'perfis',
+  'meu-perfil',
+];
+const ordem = ['config', 'util', 'auth', 'api', 'repositories', 'services', ...telas.map((t) => `ui/${t}`), 'app'];
 
 async function build() {
   await rm(dist, { recursive: true, force: true });
