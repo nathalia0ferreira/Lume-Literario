@@ -45,6 +45,7 @@ document.addEventListener('click', (e) => {
 
 // Inicializa a aplicação após autenticação confirmada
 async function iniciarApp() {
+  estilizarSelects();
   document.getElementById('loginOverlay').classList.remove('active');
   document.getElementById('appRoot').style.display = '';
 
