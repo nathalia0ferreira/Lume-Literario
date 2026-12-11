@@ -43,10 +43,6 @@ function showSection(id, btn, dados) {
   if (window.lumeReact?.montar(id, dados)) return Promise.resolve();
   const map = {
     dashboard: renderDashboard,
-    usuarios: () => {
-      loadUsuariosKpis();
-      renderUsuarios();
-    },
   };
   // Retorna a promise do carregamento da seção para quem precisar aguardá-la
   // (ex.: novaAcaoParaLeitor, que só pode pré-preencher o leitor depois que
@@ -67,9 +63,7 @@ function filterTable(section) {
   });
 }
 function rerender(section) {
-  ({
-    usuarios: renderUsuarios,
-  })[section]?.();
+  ({})[section]?.();
 }
 
 /* ---------- Selects ---------- */

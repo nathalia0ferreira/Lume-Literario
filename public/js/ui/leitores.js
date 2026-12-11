@@ -1,4 +1,4 @@
-/* ---------- Leitores ---------- */
+/* ---------- Central do Leitor e linha do tempo (compartilhada com Livro/Exemplar) ---------- */
 function fmtTelefone(v) {
   if (!v) return '—';
   const t = String(v).replace(/\D/g, '');
@@ -6,131 +6,12 @@ function fmtTelefone(v) {
   if (t.length === 10) return `(${t.slice(0, 2)}) ${t.slice(2, 6)}-${t.slice(6)}`;
   return v;
 }
-function mascaraCPF(el) {
-  let v = el.value.replace(/\D/g, '').slice(0, 11);
-  if (v.length > 9) v = v.replace(/^(\d{3})(\d{3})(\d{3})(\d{0,2})$/, '$1.$2.$3-$4');
-  else if (v.length > 6) v = v.replace(/^(\d{3})(\d{3})(\d+)$/, '$1.$2.$3');
-  else if (v.length > 3) v = v.replace(/^(\d{3})(\d+)$/, '$1.$2');
-  el.value = v;
-}
-function mascaraTelefone(el) {
-  let v = el.value.replace(/\D/g, '').slice(0, 11);
-  if (v.length > 10) v = v.replace(/^(\d{2})(\d{5})(\d{0,4})$/, '($1) $2-$3');
-  else if (v.length > 6) v = v.replace(/^(\d{2})(\d{4,5})(\d+)$/, '($1) $2-$3');
-  else if (v.length > 2) v = v.replace(/^(\d{2})(\d+)$/, '($1) $2');
-  el.value = v;
-}
 function toggleActionMenu(btn) {
   const wrap = btn.closest('.action-menu-wrap');
   const menu = wrap.querySelector('.action-menu');
   const wasOpen = menu.classList.contains('open');
   document.querySelectorAll('.action-menu.open').forEach((m) => m.classList.remove('open'));
   if (!wasOpen) menu.classList.add('open');
-}
-async function loadUsuariosKpis() {
-  const { data } = await UsuarioRepo.stats();
-  if (!data) return;
-  const set = (id, v) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = v ?? '—';
-  };
-  set('uKpiTotal', data.total);
-  set('uKpiAtivos', data.ativos);
-  set('uKpiComEmprestimos', data.comEmprestimosAtivos);
-  set('uKpiComMultas', data.comMultasPendentes);
-}
-async function renderUsuarios() {
-  const term = searchTerm('usuariosSearch');
-  const status = document.getElementById('filtroStatusUsuarios')?.value || '';
-  const sort = document.getElementById('filtroOrdemUsuarios')?.value || 'nome';
-  await renderPaginado({
-    tbodyId: 'usuariosTable',
-    paginationId: 'usuariosPagination',
-    colspan: 5,
-    section: 'usuarios',
-    fetch: () => UsuarioRepo.pagina({ page: pageState.usuarios, pageSize: PAGE_SIZE, q: term, status, sort }),
-    onCount: (count) => {
-      const hintEl = document.getElementById('usuariosHint');
-      const n = Number(count) || 0;
-      if (hintEl) hintEl.textContent = term ? `${n} resultado(s) para "${term}"` : `${n} leitor(es) encontrado(s)`;
-    },
-    emptyMsg: `
-            <strong>Nenhum leitor encontrado.</strong><br>
-            <span class="text-sm">Tente ajustar os filtros ou cadastre um novo leitor.</span>
-        `,
-    rowFn: (u) => {
-      const id = u.usuario_id;
-      const contato = `<div class="contact-cell">
-            <span>${sanitize(u.email)}</span>
-            <span>${fmtTelefone(u.telefone)}</span>
-        </div>`;
-      const acoes = podeEscrever()
-        ? `<div class="action-menu-wrap">
-                 <button class="btn-icon" onclick="event.stopPropagation();toggleActionMenu(this)" title="Mais ações" aria-haspopup="true">
-                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
-                 </button>
-                 <div class="action-menu" role="menu">
-                   ${
-                     u.ativo
-                       ? `<button role="menuitem" class="action-menu-item--danger" onclick="event.stopPropagation();desativarUsuario('${id}')">Desativar</button>`
-                       : `<button role="menuitem" class="action-menu-item--success" onclick="event.stopPropagation();ativarUsuario('${id}')">Reativar</button>`
-                   }
-                 </div>
-               </div>`
-        : '&#8212;';
-      return `<tr class="clickable-row" data-id="${id}" onclick="abrirDetalhesLeitor(this.dataset.id)">
-            <td data-label="Nome"><strong>${destacarTrecho(u.nome, term)}</strong></td>
-            <td data-label="Contato">${contato}</td>
-            <td data-label="CPF">${fmtCPF(u.cpf)}</td>
-            <td data-label="Status">${u.ativo ? '<span class="badge badge-success">Ativo</span>' : '<span class="badge badge-danger">Inativo</span>'}</td>
-            <td class="td-actions" data-label="Ações" onclick="event.stopPropagation()">${acoes}</td>
-        </tr>`;
-    },
-  });
-}
-function abrirModalNovoUsuario() {
-  ['novoNome', 'novoCPF', 'novoEmail', 'novoTelefone'].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.value = '';
-  });
-  const a = document.getElementById('novoUsuarioAlert');
-  if (a) a.innerHTML = '';
-  abrirModal('modalNovoUsuario');
-}
-async function createUsuario() {
-  const cpfRaw = (document.getElementById('novoCPF')?.value || '').replace(/\D/g, '');
-  if (!validarCPF(cpfRaw)) {
-    showAlert('novoUsuarioAlert', 'CPF inválido. Verifique os dígitos digitados.', 'error');
-    return;
-  }
-  const btn = document.getElementById('btnCriarUsuario');
-  btn.disabled = true;
-  const telRaw = (document.getElementById('novoTelefone')?.value || '').replace(/\D/g, '') || null;
-  const res = await UsuarioService.criar({
-    nome: val('novoNome'),
-    email: val('novoEmail'),
-    cpf: cpfRaw,
-    telefone: telRaw,
-  });
-  btn.disabled = false;
-  showAlert('novoUsuarioAlert', res.message, res.ok ? 'success' : 'error');
-  if (!res.ok) return;
-  fecharModal('modalNovoUsuario');
-  pageState.usuarios = 1;
-  loadUsuariosKpis();
-  await renderUsuarios();
-}
-async function openEditUsuario(id) {
-  const { data: u, error } = await UsuarioRepo.obter(id);
-  if (error || !u) {
-    showAlert('usuarioAlert', 'Erro ao carregar leitor.', 'error');
-    return;
-  }
-  document.getElementById('editUsuarioId').value = u.usuario_id;
-  document.getElementById('editUsuarioNome').value = u.nome;
-  document.getElementById('editUsuarioEmail').value = u.email;
-  document.getElementById('editUsuarioTelefone').value = u.telefone || '';
-  abrirModal('modalUsuario');
 }
 /* ===== CENTRAL DO LEITOR — painel de detalhes com linha do tempo ===== */
 let _leitorDetalheId = null;
@@ -619,38 +500,4 @@ async function novaAcaoParaLeitor(tipo) {
       leitor: { id: leitorId, nome: leitorNome },
     });
   }
-}
-
-async function updateUsuario() {
-  const id = document.getElementById('editUsuarioId').value;
-  const res = await UsuarioService.atualizar(id, {
-    nome: val('editUsuarioNome'),
-    email: val('editUsuarioEmail'),
-    telefone: val('editUsuarioTelefone'),
-  });
-  showAlert('usuarioAlert', res.message, res.ok ? 'success' : 'error');
-  if (!res.ok) return;
-  fecharModal('modalUsuario');
-  await renderUsuarios();
-}
-async function desativarUsuario(id) {
-  if (pendingOp) return;
-  if (!confirm('Desativar este leitor? O histórico será preservado.')) return;
-  pendingOp = true;
-  const res = await UsuarioService.inativar(id);
-  pendingOp = false;
-  showAlert('usuarioAlert', res.message, res.ok ? 'success' : 'error');
-  if (!res.ok) return;
-  loadUsuariosKpis();
-  await renderUsuarios();
-}
-async function ativarUsuario(id) {
-  if (pendingOp) return;
-  pendingOp = true;
-  const res = await UsuarioService.reativar(id);
-  pendingOp = false;
-  showAlert('usuarioAlert', res.message, res.ok ? 'success' : 'error');
-  if (!res.ok) return;
-  loadUsuariosKpis();
-  await renderUsuarios();
 }
