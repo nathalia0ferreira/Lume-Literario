@@ -3907,3 +3907,48 @@ header h1 span {
   background: var(--primary);
   color: var(--white);
 }
+/* Celular e tablet: 2 por linha, em xadrez para não empilhar o vinho numa coluna */
+@media (max-width: 899px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .stats > .stat-card:nth-child(n) {
+    background-color: var(--surface);
+    background-image: none;
+    color: var(--primary);
+  }
+  .stats > .stat-card:nth-child(4n + 1),
+  .stats > .stat-card:nth-child(4n) {
+    background: var(--primary) url('../assets/card-vermelho.webp') right center / cover no-repeat;
+    background-blend-mode: luminosity;
+    color: var(--bg);
+  }
+  .stats > .stat-card:nth-child(n) .kpi-value {
+    color: var(--primary);
+  }
+  .stats > .stat-card:nth-child(n) .kpi-label,
+  .stats > .stat-card:nth-child(n) .kpi-sub {
+    color: var(--text-muted);
+  }
+  .stats > .stat-card:nth-child(4n + 1) .kpi-value,
+  .stats > .stat-card:nth-child(4n) .kpi-value {
+    color: var(--bg);
+  }
+  .stats > .stat-card:nth-child(4n + 1) :is(.kpi-label, .kpi-sub),
+  .stats > .stat-card:nth-child(4n) :is(.kpi-label, .kpi-sub) {
+    color: rgba(240, 231, 196, 0.8);
+  }
+}
+@media (max-width: 480px) {
+  .stat-card {
+    padding: 14px;
+  }
+  .stat-card .kpi-value {
+    font-size: 28px;
+  }
+  .stat-card .kpi-label {
+    font-size: 10px;
+    letter-spacing: 0.8px;
+  }
+}
