@@ -3834,3 +3834,27 @@ header h1 span {
     height: 40px;
   }
 }
+/* Topo: a ilustração fica presa à direita na altura do bloco e some num degradê,
+   para o texto nunca cair em cima das estantes em telas estreitas */
+.page-header {
+  background:
+    linear-gradient(90deg, var(--bg) 30%, rgba(240, 231, 196, 0.6) 55%, transparent 80%),
+    url('../assets/fundo-biblioteca.webp') right center / auto 100% no-repeat,
+    var(--bg);
+}
+.page-header h2::before {
+  content: '✦';
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(260px, 60%);
+  background: linear-gradient(var(--gold), var(--gold)) 30px center / calc(100% - 30px) 1px no-repeat;
+}
+@media (max-width: 768px) {
+  .page-header {
+    background:
+      linear-gradient(90deg, var(--bg) 45%, rgba(240, 231, 196, 0.75) 75%, rgba(240, 231, 196, 0.4)),
+      url('../assets/fundo-biblioteca.webp') right center / auto 100% no-repeat,
+      var(--bg);
+  }
+}
