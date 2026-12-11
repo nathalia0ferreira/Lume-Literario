@@ -3858,3 +3858,27 @@ header h1 span {
       var(--bg);
   }
 }
+.overdue-banner {
+  gap: 16px;
+}
+.overdue-icone {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--white);
+  font-weight: 800;
+}
+.overdue-link {
+  margin-left: auto;
+  color: var(--primary);
+  font-weight: 500;
+  font-size: 14px;
+  white-space: nowrap;
+}
+#atrasos-painel {
+  scroll-margin-top: calc(var(--header-h) + 16px);
+}
