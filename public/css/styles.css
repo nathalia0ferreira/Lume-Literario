@@ -3969,7 +3969,7 @@ header h1 span {
     margin: -12px -10px 20px;
     border-radius: 0;
     background:
-      linear-gradient(90deg, var(--white) 40%, rgba(255, 248, 238, 0.7) 75%, rgba(255, 248, 238, 0.45)),
+      linear-gradient(90deg, var(--white) 50%, rgba(255, 248, 238, 0.85) 80%, rgba(255, 248, 238, 0.65)),
       linear-gradient(0deg, var(--white), transparent 35%),
       url('../assets/fundo-biblioteca.webp') right center / auto 100% no-repeat,
       var(--white);
@@ -3997,4 +3997,13 @@ header h1 span {
   .db-indicator span {
     display: none;
   }
+}
+/* Contagem da busca: some da tela, mas o leitor de tela ainda anuncia */
+.search-hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
