@@ -3913,6 +3913,9 @@ header h1 span {
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;
   }
+  .stat-card .kpi-sub {
+    display: none;
+  }
   .stats > .stat-card:nth-child(n) {
     background-color: var(--surface);
     background-image: none;
