@@ -1,6 +1,6 @@
 // Leitores: listagem, detalhe, cadastro e situação.
 import type { Contexto } from '../comum.ts';
-import { buscarPagina, diffDias, mensagemSegura, q, reply, todayStr, validarCPF } from '../comum.ts';
+import { buscarPagina, diffDias, mensagemSegura, multaDe, q, reply, todayStr, validarCPF } from '../comum.ts';
 
 // Devolve a resposta da ação, ou null se a ação não pertence a esta área.
 export async function acoesLeitores(ctx: Contexto): Promise<Response | null> {
@@ -113,7 +113,7 @@ export async function acoesLeitores(ctx: Contexto): Promise<Response | null> {
 
       // Auditoria em lote: "funcionário responsável" e diffs de cadastro
       // para cada evento, buscados de uma vez (evita 1 consulta por evento).
-      const idsMulta = emprestimos.flatMap((e) => (e.multa || []).map((m: any) => m.multa_id));
+      const idsMulta = emprestimos.flatMap((e) => multaDe(e)?.multa_id ?? []);
       const todosIds = [
         leitor.usuario_id,
         ...emprestimos.map((e) => e.emprestimo_id),
@@ -142,7 +142,7 @@ export async function acoesLeitores(ctx: Contexto): Promise<Response | null> {
       for (const e of emprestimos) {
         const livro = e.exemplar?.livro?.titulo ?? null;
         const codigo = e.exemplar?.codigo_patrimonial ?? null;
-        const multa = (e.multa && e.multa[0]) || null;
+        const multa = multaDe(e);
         const diasAtraso = e.data_devolucao
           ? Math.max(0, diffDias(e.data_prevista, e.data_devolucao))
           : hoje > e.data_prevista
@@ -263,7 +263,7 @@ export async function acoesLeitores(ctx: Contexto): Promise<Response | null> {
           resumo: {
             emprestimosAtivos: emprestimos.filter((e) => !e.data_devolucao).length,
             reservasAtivas: reservas.filter((r) => r.status === 'Ativa').length,
-            multasPendentes: emprestimos.filter((e) => e.multa?.[0] && !e.multa[0].pago).length,
+            multasPendentes: emprestimos.filter((e) => multaDe(e) && !multaDe(e).pago).length,
           },
           eventos,
         },
