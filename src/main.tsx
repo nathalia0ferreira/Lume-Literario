@@ -6,6 +6,7 @@ import { Emprestimos } from './telas/emprestimos/Emprestimos';
 import { Exemplares } from './telas/exemplares/Exemplares';
 import { Livros } from './telas/livros/Livros';
 import { Leitores } from './telas/leitores/Leitores';
+import { Painel } from './telas/Painel';
 import { Multas } from './telas/Multas';
 import { Perfis } from './telas/Perfis';
 import { Reservas } from './telas/Reservas';
@@ -22,6 +23,7 @@ const telas: Record<string, ComponentType<any>> = {
   exemplares: Exemplares,
   livros: Livros,
   usuarios: Leitores,
+  dashboard: Painel,
 };
 
 const raizes = new Map<string, Root>();

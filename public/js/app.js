@@ -58,8 +58,6 @@ async function iniciarApp() {
       const inicial = nome[0].toUpperCase();
       document.getElementById('userAvatar').textContent = inicial;
       document.getElementById('userDisplayName').textContent = nome;
-      document.getElementById('dashboardGreeting').textContent =
-        `Bem-vindo de volta, ${nome}! Aqui está o resumo atual da biblioteca.`;
     }
   } catch (err) {
     console.warn('Não foi possível carregar os dados do usuário no cabeçalho.', err);
@@ -108,7 +106,7 @@ async function iniciarApp() {
   if (navAuditoria) navAuditoria.style.display = papelAtual === 'consulta' ? 'none' : '';
 
   // Na sidebar, começa com dashboard ativo
-  renderDashboard();
+  window.lumeReact.montar('dashboard');
 }
 
 function showMeuPerfil(focusSection) {

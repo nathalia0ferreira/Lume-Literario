@@ -18,10 +18,6 @@ function fmtMoeda(val) {
   return 'R$ ' + Number(val || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-/* ---------- Instâncias de gráficos (evita criar duplicatas) ---------- */
-let _chartDisp = null,
-  _chartCat = null;
-
 /* ---------- Navegação ---------- */
 // dados: valores iniciais para uma tela React (ex.: leitor já escolhido vindo de outra tela).
 function showSection(id, btn, dados) {
@@ -40,15 +36,9 @@ function showSection(id, btn, dados) {
     document.getElementById('sidebar').classList.add('collapsed');
   }
   pageState[id] = 1;
-  if (window.lumeReact?.montar(id, dados)) return Promise.resolve();
-  const map = {
-    dashboard: renderDashboard,
-  };
-  // Retorna a promise do carregamento da seção para quem precisar aguardá-la
-  // (ex.: novaAcaoParaLeitor, que só pode pré-preencher o leitor depois que
-  // os selects forem recarregados). Chamadas existentes que não usam o
-  // retorno continuam funcionando normalmente (fire-and-forget).
-  return map[id] ? map[id]() : undefined;
+  // Todas as telas são React; a promise fica para quem aguarda a navegação.
+  window.lumeReact?.montar(id, dados);
+  return Promise.resolve();
 }
 
 function changePage(section, page) {
