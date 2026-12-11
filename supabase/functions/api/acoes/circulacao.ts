@@ -1,6 +1,6 @@
 // Circulação: empréstimos, reservas e multas.
 import type { Contexto, LinhaDetalhe } from '../comum.ts';
-import { buscarPagina, diffDias, mensagemSegura, reply, todayStr } from '../comum.ts';
+import { buscarPagina, diffDias, mensagemSegura, multaDe, reply, todayStr } from '../comum.ts';
 
 // Devolve a resposta da ação, ou null se a ação não pertence a esta área.
 export async function acoesCirculacao(ctx: Contexto): Promise<Response | null> {
@@ -101,7 +101,7 @@ export async function acoesCirculacao(ctx: Contexto): Promise<Response | null> {
       if (!emp) return reply({ ok: false, message: 'Empréstimo não encontrado.' });
 
       const hoje = todayStr();
-      const multa = (emp.multa && emp.multa[0]) || null;
+      const multa = multaDe(emp);
       const diasAtraso = emp.data_devolucao
         ? Math.max(0, diffDias(emp.data_prevista, emp.data_devolucao))
         : hoje > emp.data_prevista

@@ -87,6 +87,9 @@ export async function buscarPagina(
 }
 
 // ---- RBAC: papéis e quais ações cada um pode executar ----
+// multa.emprestimo_id é único, então o PostgREST devolve a multa embutida como objeto, não lista.
+export const multaDe = (e: any) => (Array.isArray(e.multa) ? e.multa[0] : e.multa) ?? null;
+
 export const PAPEIS = ['admin', 'bibliotecario', 'consulta'];
 export const ACOES_ESCRITA = new Set([
   'usuarioCriar',
