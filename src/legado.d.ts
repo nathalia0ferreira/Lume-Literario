@@ -27,5 +27,6 @@ declare global {
     abrirDetalhesEmprestimo(id: string): void;
     abrirDevolucaoEmprestimo(id: string): void;
     openEditLivro(id: string): void;
+    openEditUsuario(id: string): void;
   }
 }
