@@ -166,4 +166,3 @@ Distribuído sob a licença MIT. Veja [`LICENSE`](LICENSE).
 ## Contributors
 
 - **Nathália Ferreira de Souza** — Desenvolvimento e manutenção do projeto.
-- **Claude (Anthropic)** — Ferramenta de IA usada como apoio ao desenvolvimento, revisão de código e suporte técnico.
