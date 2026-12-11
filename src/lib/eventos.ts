@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 // Avisa uma tela React que algo mudou fora dela (modal global ou front antigo).
-type Evento = 'lume:emprestimos-mudaram' | 'lume:exemplares-mudaram';
+type Evento = 'lume:emprestimos-mudaram' | 'lume:exemplares-mudaram' | 'lume:livros-mudaram';
 
 export const avisar = (nome: Evento) => window.dispatchEvent(new Event(nome));
 

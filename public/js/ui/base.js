@@ -47,10 +47,6 @@ function showSection(id, btn, dados) {
       loadUsuariosKpis();
       renderUsuarios();
     },
-    livros: async () => {
-      await loadSelects();
-      await renderLivros();
-    },
   };
   // Retorna a promise do carregamento da seção para quem precisar aguardá-la
   // (ex.: novaAcaoParaLeitor, que só pode pré-preencher o leitor depois que
@@ -73,7 +69,6 @@ function filterTable(section) {
 function rerender(section) {
   ({
     usuarios: renderUsuarios,
-    livros: renderLivros,
   })[section]?.();
 }
 
@@ -87,52 +82,6 @@ function popularSelect(ids, data, mapFn, placeholder = 'Selecione...') {
     if (el) el.innerHTML = opts;
   });
 }
-async function loadSelects() {
-  const [cats, eds, auts] = await Promise.all([
-    CatalogoRepo.categorias(),
-    CatalogoRepo.editoras(),
-    CatalogoRepo.autores(),
-  ]);
-  // Cache global de autores/categorias/editoras para os seletores pesquisáveis
-  // com criação rápida (chip-select de autor, combo-select de
-  // categoria/editora — 17/07/2026).
-  _autoresData = auts.data || [];
-  _categoriasData = cats.data || [];
-  _editorasData = eds.data || [];
-
-  const catOpts =
-    '<option value="">Selecione...</option>' +
-    _categoriasData.map((c) => `<option value="${c.categoria_id}">${sanitize(c.nome_categoria)}</option>`).join('');
-  const edOpts =
-    '<option value="">Selecione...</option>' +
-    _editorasData.map((e) => `<option value="${e.editora_id}">${sanitize(e.nome_editora)}</option>`).join('');
-  const autOpts = _autoresData.map((a) => `<option value="${a.autor_id}">${sanitize(a.nome_autor)}</option>`).join('');
-
-  // Modais de livro (criar / editar)
-  document.getElementById('livroCategoria').innerHTML = catOpts;
-  document.getElementById('livroEditora').innerHTML = edOpts;
-  document.getElementById('livroAutores').innerHTML = autOpts;
-  document.getElementById('editLivroCategoria').innerHTML = catOpts;
-  document.getElementById('editLivroEditora').innerHTML = edOpts;
-  document.getElementById('editLivroAutores').innerHTML = autOpts;
-
-  // Filtros da tela de livros (selects ocultos + sync nos custom selects)
-  const filtCatEl = document.getElementById('livroFiltroCategoria');
-  if (filtCatEl) {
-    filtCatEl.innerHTML =
-      '<option value="">Categoria</option>' +
-      _categoriasData.map((c) => `<option value="${c.categoria_id}">${sanitize(c.nome_categoria)}</option>`).join('');
-    cselSyncFromHidden('cselLivroCategoria');
-  }
-  const filtEdEl = document.getElementById('livroFiltroEditora');
-  if (filtEdEl) {
-    filtEdEl.innerHTML =
-      '<option value="">Editora</option>' +
-      _editorasData.map((e) => `<option value="${e.editora_id}">${sanitize(e.nome_editora)}</option>`).join('');
-    cselSyncFromHidden('cselLivroEditora');
-  }
-}
-
 /* ---------- Skeleton comum das telas paginadas (tabela + busca + paginação) ---------- */
 // Extraído das seis funções render* (leitores, livros, exemplares, empréstimos,
 // reservas, multas), que repetiam o mesmo esqueleto: loading -> fetch -> erro ->

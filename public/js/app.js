@@ -108,7 +108,6 @@ async function iniciarApp() {
   if (navAuditoria) navAuditoria.style.display = papelAtual === 'consulta' ? 'none' : '';
 
   // Na sidebar, começa com dashboard ativo
-  await loadSelects();
   renderDashboard();
 }
 
@@ -189,7 +188,8 @@ document.querySelectorAll('.modal-overlay').forEach((overlay) => {
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape')
-    document.querySelectorAll('.modal-overlay.active').forEach((m) => {
+    // Só os modais antigos (com id); os do React (src/componentes/Modal.tsx) fecham sozinhos.
+    document.querySelectorAll('.modal-overlay.active[id]').forEach((m) => {
       if (m.id !== 'loginOverlay') m.classList.remove('active');
     });
 });
