@@ -168,8 +168,13 @@ export function Painel() {
           <span>
             <strong>{lista.length}</strong> empréstimo(s) em atraso.
           </span>
-          <a className="overdue-link" href="#atrasos-painel">
-            Ver detalhes →
+          <a
+            className="overdue-link"
+            href="#atrasos-painel"
+            aria-label="Ver empréstimos em atraso"
+            title="Ver empréstimos em atraso"
+          >
+            ›
           </a>
         </div>
       )}

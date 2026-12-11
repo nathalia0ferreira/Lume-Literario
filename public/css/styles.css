@@ -3887,3 +3887,23 @@ header h1 span {
   background-color: var(--primary);
   background-blend-mode: luminosity;
 }
+.overdue-link {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 1px solid var(--primary);
+  border-radius: 50%;
+  font-size: 22px;
+  line-height: 1;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.overdue-link:hover,
+.overdue-link:focus-visible {
+  background: var(--primary);
+  color: var(--white);
+}
