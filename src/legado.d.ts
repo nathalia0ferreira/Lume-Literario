@@ -10,7 +10,18 @@ declare global {
   ): Promise<{ data: T | null; count?: number | null; error: { message: string } | null }>;
   function apiWrite(action: string, payload?: object): Promise<{ ok: boolean; message: string }>;
   let papelAtual: 'admin' | 'bibliotecario' | 'consulta';
+  function showSection(id: string, btn: HTMLElement | null, dados?: object): Promise<void>;
+  // Detalhes do front antigo, abertos a partir das telas React.
+  function abrirDetalhesLivro(id: string): void;
+  function abrirDetalhesLeitor(id: string): void;
+  function abrirDetalheExemplar(id: string): void;
+  function svgTimeline(tipo: string): string;
+  // Abertos por src/globais.tsx.
+  function abrirDetalhesEmprestimo(id: string): void;
+  function abrirDevolucaoEmprestimo(id: string): void;
   interface Window {
     lumeReact: { montar(secao: string, dados?: object): boolean };
+    abrirDetalhesEmprestimo(id: string): void;
+    abrirDevolucaoEmprestimo(id: string): void;
   }
 }

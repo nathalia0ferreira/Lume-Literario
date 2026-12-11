@@ -1,7 +1,19 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 
 // Mesmo visual dos modais antigos (.modal-overlay.active); fecha com Esc ou clique fora.
-export function Modal({ titulo, aoFechar, children }: { titulo: string; aoFechar: () => void; children: ReactNode }) {
+export function Modal({
+  titulo,
+  aoFechar,
+  children,
+  classe = '',
+  tituloOculto = false,
+}: {
+  titulo: string;
+  aoFechar: () => void;
+  children: ReactNode;
+  classe?: string;
+  tituloOculto?: boolean;
+}) {
   const idTitulo = useId();
   const caixa = useRef<HTMLDivElement>(null);
   // Guardado em ref: a função muda a cada render do pai e não deve refazer o efeito (nem roubar o foco).
@@ -25,8 +37,10 @@ export function Modal({ titulo, aoFechar, children }: { titulo: string; aoFechar
       aria-labelledby={idTitulo}
       onClick={(e) => e.target === e.currentTarget && aoFechar()}
     >
-      <div className="modal-box" ref={caixa} tabIndex={-1}>
-        <h3 id={idTitulo}>{titulo}</h3>
+      <div className={`modal-box ${classe}`} ref={caixa} tabIndex={-1}>
+        <h3 id={idTitulo} className={tituloOculto ? 'sr-only' : undefined}>
+          {titulo}
+        </h3>
         {children}
       </div>
     </div>

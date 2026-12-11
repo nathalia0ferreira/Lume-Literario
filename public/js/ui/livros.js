@@ -595,12 +595,7 @@ async function novoEmprestimoDoLivro() {
   const livroId = _livroDetalheId;
   if (!livroId) return;
   fecharModal('modalDetalhesLivro');
-  await showSection('emprestimos', document.getElementById('nav-emprestimos'));
-  abrirModalNovoEmprestimo();
-  const selLivro = document.getElementById('emprestimoLivro');
-  if (selLivro) selLivro.value = livroId;
-  await aoEscolherLivroEmprestimo();
-  setTimeout(() => document.getElementById('emprestimoUsuario')?.focus(), 100);
+  await showSection('emprestimos', document.getElementById('nav-emprestimos'), { novo: { livroId } });
 }
 /* --- "Nova Reserva" a partir do painel de Detalhes do Livro (19/07/2026,
  * quinta rodada de feedback) --- mesmo espírito de novoEmprestimoDoLivro,
