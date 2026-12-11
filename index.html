@@ -306,136 +306,7 @@
 
           <!-- PERFIS (RBAC — somente admin) -->
           <!-- MEU PERFIL — acesso pelo menu do usuário, não pelo sidebar -->
-          <section id="meuPerfil" class="section" role="tabpanel">
-            <div class="page-header">
-              <div>
-                <h2>Meu Perfil</h2>
-                <p class="page-subtitle">Gerencie suas informações pessoais e de acesso.</p>
-              </div>
-            </div>
-            <div id="meuPerfilAlert" aria-live="polite"></div>
-
-            <div class="perfil-layout">
-              <!-- Coluna principal -->
-              <div class="perfil-main">
-                <!-- Informações Pessoais -->
-                <div class="form-card" id="cardInfoPessoal">
-                  <h3>Informações Pessoais</h3>
-                  <div class="perfil-avatar-row">
-                    <div class="perfil-avatar-large" id="meuPerfilAvatar">A</div>
-                    <div>
-                      <p class="perfil-foto-titulo">Foto de perfil</p>
-                      <p class="text-muted text-sm">Upload de foto estará disponível em breve.</p>
-                    </div>
-                  </div>
-                  <div class="form-grid">
-                    <div class="form-group">
-                      <label for="meuPerfilNome">Nome</label>
-                      <input type="text" id="meuPerfilNome" autocomplete="name" placeholder="Seu nome completo" />
-                    </div>
-                    <div class="form-group">
-                      <label>Email</label>
-                      <input type="email" id="meuPerfilEmail" disabled class="input-readonly" autocomplete="off" />
-                      <small>Vinculado à conta de acesso — não pode ser alterado.</small>
-                    </div>
-                    <div class="form-group">
-                      <label for="meuPerfilTelefone">Telefone</label>
-                      <input type="text" id="meuPerfilTelefone" autocomplete="tel" placeholder="(71) 99999-9999" />
-                    </div>
-                    <div class="form-group">
-                      <label>CPF</label>
-                      <input type="text" id="meuPerfilCPF" disabled class="input-readonly" autocomplete="off" />
-                      <small>Registrado no sistema — não pode ser alterado.</small>
-                    </div>
-                  </div>
-                  <button class="btn btn-primary" id="btnSalvarMeuPerfil" onclick="salvarMeuPerfil()">
-                    Salvar Alterações
-                  </button>
-                </div>
-
-                <!-- Segurança -->
-                <div class="form-card" id="cardSeguranca">
-                  <h3>Segurança</h3>
-                  <div id="meuPerfilSenhaAlert" aria-live="polite"></div>
-                  <div class="form-grid form-grid-1col">
-                    <div class="form-group">
-                      <label for="senhaAtual">Senha Atual</label>
-                      <input type="password" id="senhaAtual" autocomplete="current-password" />
-                    </div>
-                    <div class="form-group">
-                      <label for="senhaNova">Nova Senha</label>
-                      <input type="password" id="senhaNova" autocomplete="new-password" />
-                      <small>Mínimo de 6 caracteres.</small>
-                    </div>
-                    <div class="form-group">
-                      <label for="senhaConfirmar">Confirmar Nova Senha</label>
-                      <input type="password" id="senhaConfirmar" autocomplete="new-password" />
-                    </div>
-                  </div>
-                  <button class="btn btn-primary" id="btnAlterarSenha" onclick="alterarSenha()">Alterar Senha</button>
-                </div>
-              </div>
-              <!-- /perfil-main -->
-
-              <!-- Coluna lateral -->
-              <div class="perfil-aside">
-                <!-- Informações da Conta -->
-                <div class="form-card">
-                  <h3>Informações da Conta</h3>
-                  <dl class="perfil-info-list">
-                    <div class="perfil-info-item">
-                      <dt>Perfil de acesso</dt>
-                      <dd id="meuPerfilPapelDisplay">—</dd>
-                    </div>
-                    <div class="perfil-info-item">
-                      <dt>Status</dt>
-                      <dd id="meuPerfilStatusDisplay">—</dd>
-                    </div>
-                    <div class="perfil-info-item">
-                      <dt>Conta criada em</dt>
-                      <dd id="meuPerfilCriadoEm">—</dd>
-                    </div>
-                  </dl>
-                </div>
-
-                <!-- Preferências (futuro) -->
-                <div class="form-card">
-                  <h3>Preferências</h3>
-                  <p class="text-muted text-sm mb-18">Personalização estará disponível em breve.</p>
-                  <div class="form-group mb-16">
-                    <label class="label-plain">Tema</label>
-                    <div class="radio-group">
-                      <label class="radio-option"
-                        ><input type="radio" name="tema" value="claro" checked disabled /><span>Claro</span></label
-                      >
-                      <label class="radio-option"
-                        ><input type="radio" name="tema" value="escuro" disabled /><span>Escuro</span></label
-                      >
-                    </div>
-                  </div>
-                  <div class="form-group mb-16">
-                    <label class="label-plain">Idioma</label>
-                    <select disabled class="mt-8">
-                      <option>Português (Brasil)</option>
-                    </select>
-                  </div>
-                  <div class="form-group">
-                    <label class="label-plain">Notificações</label>
-                    <div class="checkbox-group">
-                      <label class="checkbox-option"
-                        ><input type="checkbox" checked disabled /><span>Email</span></label
-                      >
-                      <label class="checkbox-option"
-                        ><input type="checkbox" checked disabled /><span>Sistema</span></label
-                      >
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <!-- /perfil-aside -->
-            </div>
-            <!-- /perfil-layout -->
-          </section>
+          <section id="meuPerfil" class="section" role="tabpanel"></section>
 
           <section id="perfis" class="section" role="tabpanel"></section>
         </main>
@@ -1224,7 +1095,6 @@
     <script src="js/ui/seletores.js"></script>
     <script src="js/ui/livros.js"></script>
     <script src="js/ui/exemplares.js"></script>
-    <script src="js/ui/meu-perfil.js"></script>
     <script src="js/app.js"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>

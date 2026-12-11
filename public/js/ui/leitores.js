@@ -1,4 +1,8 @@
 /* ---------- Central do Leitor e linha do tempo (compartilhada com Livro/Exemplar) ---------- */
+function fmtCPF(cpf) {
+  const c = String(cpf || '').replace(/\D/g, '');
+  return c.length === 11 ? `${c.slice(0, 3)}.${c.slice(3, 6)}.${c.slice(6, 9)}-${c.slice(9)}` : cpf || '';
+}
 function fmtTelefone(v) {
   if (!v) return '—';
   const t = String(v).replace(/\D/g, '');
