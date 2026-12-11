@@ -17,6 +17,7 @@ declare global {
   function abrirDetalheExemplar(id: string): void;
   function abrirAlterarStatusExemplar(id: string, codigo: string, statusAtual: string, aposSalvar: () => void): void;
   function deleteExemplar(id: string): void;
+  function abrirGerenciarExemplares(livroId: string): void;
   function svgTimeline(tipo: string): string;
   // Abertos por src/globais.tsx.
   function abrirDetalhesEmprestimo(id: string): void;
@@ -25,5 +26,6 @@ declare global {
     lumeReact: { montar(secao: string, dados?: object): boolean };
     abrirDetalhesEmprestimo(id: string): void;
     abrirDevolucaoEmprestimo(id: string): void;
+    openEditLivro(id: string): void;
   }
 }

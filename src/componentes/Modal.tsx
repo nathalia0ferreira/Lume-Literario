@@ -21,8 +21,12 @@ export function Modal({
   fechar.current = aoFechar;
   useEffect(() => {
     const anterior = document.activeElement as HTMLElement | null;
-    caixa.current?.focus();
-    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && fechar.current();
+    if (!caixa.current?.contains(document.activeElement)) caixa.current?.focus();
+    // Com modais empilhados (ex.: criação rápida sobre o livro), Esc fecha só o de cima.
+    const tecla = (e: KeyboardEvent) =>
+      e.key === 'Escape' &&
+      caixa.current?.parentElement === [...document.querySelectorAll('.modal-overlay.active')].pop() &&
+      fechar.current();
     document.addEventListener('keydown', tecla);
     return () => {
       document.removeEventListener('keydown', tecla);

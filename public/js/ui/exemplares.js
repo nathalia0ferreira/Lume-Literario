@@ -303,7 +303,7 @@ async function _confirmarDeleteExemplar() {
   if (!res.ok) return;
   if (origemLivro) {
     await carregarGerenciarExemplares();
-    await renderLivros();
+    window.dispatchEvent(new Event('lume:livros-mudaram'));
   } else {
     window.dispatchEvent(new Event('lume:exemplares-mudaram'));
   }
@@ -383,7 +383,7 @@ async function abrirGerenciarExemplares(livroId) {
 function abrirAlterarStatusExemplarGerenciar(id, codigo, statusAtual) {
   abrirAlterarStatusExemplar(id, codigo, statusAtual, async () => {
     await carregarGerenciarExemplares();
-    await renderLivros();
+    window.dispatchEvent(new Event('lume:livros-mudaram'));
   });
 }
 function toggleGerenciarExemplarMotivo() {
@@ -411,5 +411,5 @@ async function adicionarExemplarAoLivro() {
   if (statusSel) statusSel.value = 'Disponivel';
   toggleGerenciarExemplarMotivo();
   await carregarGerenciarExemplares();
-  await renderLivros();
+  window.dispatchEvent(new Event('lume:livros-mudaram'));
 }
