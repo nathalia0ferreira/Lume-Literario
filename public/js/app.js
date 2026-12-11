@@ -118,7 +118,7 @@ function showMeuPerfil(focusSection) {
     t.removeAttribute('aria-current');
   });
   document.getElementById('meuPerfil')?.classList.add('active');
-  renderMeuPerfil(focusSection || null);
+  window.lumeReact.montar('meuPerfil', { foco: focusSection });
 }
 
 async function login() {
