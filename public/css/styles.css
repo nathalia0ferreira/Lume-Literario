@@ -3730,3 +3730,56 @@ header {
     border-radius: 12px;
   }
 }
+/* Barra lateral do mockup */
+:root {
+  --sidebar-w: 250px;
+}
+.nav-group + .nav-group {
+  border-top: none;
+  position: relative;
+}
+.nav-group + .nav-group::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 20px;
+  right: 20px;
+  border-top: 1px solid rgba(212, 191, 130, 0.45);
+}
+.nav-group-label {
+  font-size: 11px;
+  letter-spacing: 2.5px;
+  color: var(--text);
+  padding: 20px 22px 8px;
+}
+.nav-item {
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 18px;
+  color: var(--text);
+  gap: 14px;
+  padding: 9px 22px;
+  margin: 2px 10px 2px 0;
+  width: calc(100% - 10px);
+  border-left-width: 3px;
+  border-radius: 0 12px 12px 0;
+}
+.nav-item svg {
+  width: 21px;
+  height: 21px;
+  color: var(--primary);
+}
+.nav-item.active {
+  background: rgba(129, 1, 2, 0.1);
+  border-left-color: var(--primary);
+}
+.sidebar-user {
+  border-top: none;
+}
+.sidebar-user .user-menu-btn {
+  border-radius: 14px;
+  background: var(--white);
+}
+.sidebar-user .user-avatar {
+  background: var(--primary);
+  color: var(--bg);
+}
