@@ -55,13 +55,6 @@ function showSection(id, btn, dados) {
       await reloadLivroSelects();
       await renderExemplares();
     },
-    emprestimos: async () => {
-      resetLeitorFixo('emprestimo');
-      const btnNovo = document.getElementById('btnNovoEmprestimo');
-      if (btnNovo) btnNovo.style.display = podeEscrever() ? '' : 'none';
-      await Promise.all([reloadUsuarioSelects(), reloadExemplarSelects(), reloadLivroSelects()]);
-      await renderEmprestimos();
-    },
   };
   // Retorna a promise do carregamento da seção para quem precisar aguardá-la
   // (ex.: novaAcaoParaLeitor, que só pode pré-preencher o leitor depois que
@@ -86,7 +79,6 @@ function rerender(section) {
     usuarios: renderUsuarios,
     livros: renderLivros,
     exemplares: renderExemplares,
-    emprestimos: renderEmprestimos,
   })[section]?.();
 }
 
@@ -100,53 +92,7 @@ function popularSelect(ids, data, mapFn, placeholder = 'Selecione...') {
     if (el) el.innerHTML = opts;
   });
 }
-// Caches em memória das listas básicas (leitores ativos / exemplares
-// disponíveis / livros). Necessárias porque o modal "Novo Empréstimo" agora
-// usa uma cascata Leitor → Livro → Exemplar (item 10 do redesenho de
-// 14/07/2026): o select de Exemplar é preenchido dinamicamente, filtrando
-// esta lista pelo livro_id escolhido, em vez de fazer uma nova consulta ao
-// servidor a cada troca de livro. As mesmas listas também alimentam os
-// filtros "Leitor"/"Livro" da tela de Empréstimos.
-let _leitoresAtivosData = [];
-let _exemplaresDisponiveisData = [];
-let _livrosBasicoData = [];
-
-async function reloadUsuarioSelects() {
-  const { data, error } = await UsuarioRepo.listarAtivosBasico();
-  if (error) {
-    console.warn('reloadUsuarioSelects:', error.message);
-    return;
-  }
-  _leitoresAtivosData = data || [];
-  popularSelect(
-    'emprestimoUsuario',
-    _leitoresAtivosData,
-    (u) => `<option value="${u.usuario_id}">${sanitize(u.nome)}</option>`,
-  );
-  const filtroLeitor = document.getElementById('emprestimoFiltroLeitor');
-  if (filtroLeitor) {
-    const atual = filtroLeitor.value;
-    popularSelect(
-      'emprestimoFiltroLeitor',
-      _leitoresAtivosData,
-      (u) => `<option value="${u.usuario_id}">${sanitize(u.nome)}</option>`,
-      'Todos os leitores',
-    );
-    filtroLeitor.value = atual;
-  }
-}
 async function reloadExemplarSelects() {
-  const { data, error } = await ExemplarRepo.listarDisponiveis();
-  if (error) {
-    console.warn('reloadExemplarSelects:', error.message);
-    return;
-  }
-  _exemplaresDisponiveisData = data || [];
-  // Se o modal de Novo Empréstimo estiver aberto com um livro já escolhido,
-  // atualiza a lista filtrada de exemplares para refletir o dado mais recente.
-  const livroSel = document.getElementById('emprestimoLivro');
-  if (livroSel && livroSel.value) popularExemplarPorLivro(livroSel.value);
-
   // Filtro "Leitor" da tela de Exemplares (17/07/2026, feedback de design) —
   // só lista quem tem empréstimo em aberto agora (lista pequena e útil como
   // filtro, ao contrário de todos os leitores ativos da biblioteca).
@@ -171,64 +117,27 @@ async function reloadLivroSelects() {
     console.warn('reloadLivroSelects:', error.message);
     return;
   }
-  _livrosBasicoData = data || [];
-  popularSelect(
-    ['exemplarLivro', 'emprestimoLivro'],
-    _livrosBasicoData,
-    (l) => `<option value="${l.livro_id}">${sanitize(l.titulo)}</option>`,
-  );
-  const filtroLivro = document.getElementById('emprestimoFiltroLivro');
-  if (filtroLivro) {
-    const atual = filtroLivro.value;
-    popularSelect(
-      'emprestimoFiltroLivro',
-      _livrosBasicoData,
-      (l) => `<option value="${l.livro_id}">${sanitize(l.titulo)}</option>`,
-      'Todos os livros',
-    );
-    filtroLivro.value = atual;
-  }
+  const livros = data || [];
+  popularSelect('exemplarLivro', livros, (l) => `<option value="${l.livro_id}">${sanitize(l.titulo)}</option>`);
   // Filtro de Livro na tela de Exemplares (16/07/2026, reforma da tela).
   const filtroLivroEx = document.getElementById('exemplarFiltroLivro');
   if (filtroLivroEx) {
     const atualEx = filtroLivroEx.value;
     popularSelect(
       'exemplarFiltroLivro',
-      _livrosBasicoData,
+      livros,
       (l) => `<option value="${l.livro_id}">${sanitize(l.titulo)}</option>`,
       'Todos os livros',
     );
     filtroLivroEx.value = atualEx;
   }
 }
-// Preenche o select de Exemplar do modal "Novo Empréstimo" filtrando a lista
-// de disponíveis (cache local) pelo livro escolhido — sem round-trip ao
-// servidor a cada troca de livro.
-function popularExemplarPorLivro(livroId) {
-  const sel = document.getElementById('emprestimoExemplar');
-  if (!sel) return;
-  const filtrados = _exemplaresDisponiveisData.filter((e) => String(e.livro_id) === String(livroId));
-  if (!filtrados.length) {
-    sel.innerHTML = '<option value="">Nenhum exemplar disponível para este livro</option>';
-    sel.disabled = true;
-    return;
-  }
-  sel.innerHTML =
-    '<option value="">Selecione...</option>' +
-    filtrados.map((e) => `<option value="${e.exemplar_id}">${sanitize(e.codigo_patrimonial)}</option>`).join('');
-  sel.disabled = false;
-}
 async function loadSelects() {
-  // ExemplarRepo.listarDisponiveis() não é mais buscado aqui: desde o
-  // redesenho da tela de Empréstimos (14/07/2026), quem mantém esse cache é
-  // reloadExemplarSelects() (chamado ao entrar em Empréstimos), consumido
-  // por popularExemplarPorLivro() na cascata do modal "Novo Empréstimo".
-  const [cats, eds, auts, livs, usus] = await Promise.all([
+  const [cats, eds, auts, livs] = await Promise.all([
     CatalogoRepo.categorias(),
     CatalogoRepo.editoras(),
     CatalogoRepo.autores(),
     LivroRepo.listarBasico(),
-    UsuarioRepo.listarAtivosBasico(),
   ]);
   // Cache global de autores/categorias/editoras para os seletores pesquisáveis
   // com criação rápida (chip-select de autor, combo-select de
@@ -273,14 +182,6 @@ async function loadSelects() {
   document.getElementById('exemplarLivro').innerHTML =
     '<option value="">Selecione...</option>' +
     (livs.data || []).map((l) => `<option value="${l.livro_id}">${sanitize(l.titulo)}</option>`).join('');
-  const usuOpts =
-    '<option value="">Selecione...</option>' +
-    (usus.data || []).map((u) => `<option value="${u.usuario_id}">${sanitize(u.nome)}</option>`).join('');
-  document.getElementById('emprestimoUsuario').innerHTML = usuOpts;
-  // #emprestimoExemplar não é mais populado aqui: desde o redesenho da tela
-  // de Empréstimos (14/07/2026) ele é preenchido dinamicamente por
-  // popularExemplarPorLivro(), filtrado pelo livro escolhido na cascata do
-  // modal "Novo Empréstimo" — ver reloadExemplarSelects()/abrirModalNovoEmprestimo().
 }
 
 /* ---------- Skeleton comum das telas paginadas (tabela + busca + paginação) ---------- */

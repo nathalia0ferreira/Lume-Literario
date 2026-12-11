@@ -117,7 +117,6 @@ async function createUsuario() {
   if (!res.ok) return;
   fecharModal('modalNovoUsuario');
   pageState.usuarios = 1;
-  await reloadUsuarioSelects();
   loadUsuariosKpis();
   await renderUsuarios();
 }
@@ -597,42 +596,6 @@ async function abrirDetalhesLeitor(id) {
   abrirModal('modalDetalhesLeitor');
 }
 
-/* ===== Leitor pré-selecionado nos formulários de Empréstimo/Reserva =====
- * Quando o bibliotecário chega a estas telas a partir da Central do Leitor
- * (botões "Novo Empréstimo"/"Nova Reserva"), o campo Leitor vem preenchido
- * e travado (mostrando o nome + botão "Alterar") em vez do <select> normal,
- * para não obrigar uma segunda seleção do mesmo leitor. Chegando pelo menu
- * lateral, o formulário continua abrindo vazio — resetLeitorFixo() garante
- * isso a cada showSection('emprestimos'|'reservas', ...). */
-function resetLeitorFixo(prefixo) {
-  const sel = document.getElementById(`${prefixo}Usuario`);
-  const fixo = document.getElementById(`${prefixo}UsuarioFixo`);
-  if (sel) sel.style.display = '';
-  if (fixo) fixo.style.display = 'none';
-}
-function fixarLeitorNoFormulario(prefixo, leitorId, leitorNome) {
-  if (!leitorId) return;
-  const sel = document.getElementById(`${prefixo}Usuario`);
-  const fixo = document.getElementById(`${prefixo}UsuarioFixo`);
-  const fixoNome = document.getElementById(`${prefixo}UsuarioFixoNome`);
-  if (!sel || !fixo || !fixoNome) return;
-  sel.value = leitorId;
-  fixoNome.textContent = leitorNome || '—';
-  sel.style.display = 'none';
-  fixo.style.display = 'flex';
-}
-// Botão "Alterar" do campo travado: volta a mostrar o <select> normal
-// (o leitor pré-selecionado continua marcado nele) sem precisar fechar e
-// reabrir o formulário.
-function alterarLeitorFixo(prefixo) {
-  const sel = document.getElementById(`${prefixo}Usuario`);
-  const fixo = document.getElementById(`${prefixo}UsuarioFixo`);
-  if (!sel || !fixo) return;
-  fixo.style.display = 'none';
-  sel.style.display = '';
-  sel.focus();
-}
-
 // Ações rápidas do painel: fecha o modal, navega para a seção certa,
 // aguarda o carregamento dos selects (agora que showSection retorna essa
 // promise) e só então trava o campo Leitor preenchido, movendo o foco
@@ -648,10 +611,9 @@ async function novaAcaoParaLeitor(tipo) {
     // ordem, para não perder a trava logo em seguida. abrirModal() foca o
     // primeiro campo automaticamente após 50ms; aqui adiamos o foco para
     // além disso, para pousar em Livro (o leitor já está definido).
-    await showSection('emprestimos', document.getElementById('nav-emprestimos'));
-    abrirModalNovoEmprestimo();
-    fixarLeitorNoFormulario('emprestimo', leitorId, leitorNome);
-    setTimeout(() => document.getElementById('emprestimoLivro')?.focus(), 100);
+    await showSection('emprestimos', document.getElementById('nav-emprestimos'), {
+      novo: { leitor: { id: leitorId, nome: leitorNome } },
+    });
   } else {
     await showSection('reservas', document.getElementById('nav-reservas'), {
       leitor: { id: leitorId, nome: leitorNome },
@@ -669,7 +631,6 @@ async function updateUsuario() {
   showAlert('usuarioAlert', res.message, res.ok ? 'success' : 'error');
   if (!res.ok) return;
   fecharModal('modalUsuario');
-  await reloadUsuarioSelects();
   await renderUsuarios();
 }
 async function desativarUsuario(id) {
@@ -680,7 +641,6 @@ async function desativarUsuario(id) {
   pendingOp = false;
   showAlert('usuarioAlert', res.message, res.ok ? 'success' : 'error');
   if (!res.ok) return;
-  await reloadUsuarioSelects();
   loadUsuariosKpis();
   await renderUsuarios();
 }
@@ -691,7 +651,6 @@ async function ativarUsuario(id) {
   pendingOp = false;
   showAlert('usuarioAlert', res.message, res.ok ? 'success' : 'error');
   if (!res.ok) return;
-  await reloadUsuarioSelects();
   loadUsuariosKpis();
   await renderUsuarios();
 }

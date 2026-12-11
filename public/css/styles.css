@@ -2864,7 +2864,7 @@ tbody tr:hover {
    bibliotecário normalmente pensa primeiro no livro; o código do exemplar é
    secundário"): livro-titulo virou a linha em destaque (antes era o
    exemplar-codigo) e exemplar-codigo virou a linha secundária/menor — só as
-   regras trocaram de lugar, a ordem no HTML (js/ui.js, renderEmprestimos)
+   regras trocaram de lugar, a ordem no HTML (src/telas/emprestimos/Emprestimos.tsx)
    já foi invertida junto (Livro primeiro, Exemplar embaixo). */
 .emprestimo-livro-titulo {
   font-weight: 700;
@@ -3594,4 +3594,26 @@ mark {
 }
 .csel-option[aria-disabled='true']:hover {
   background: none;
+}
+
+/* Menu de ações (⋮) aberto: a linha-card do celular e a rolagem da tabela cortavam o menu. */
+.table-wrap:has(.action-menu.open),
+tbody tr:has(.action-menu.open) {
+  overflow: visible;
+}
+
+/* Mensagem de retorno dos modais globais (ex.: devolução feita a partir de outra tela). */
+.aviso-global {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 300;
+  max-width: min(420px, calc(100vw - 40px));
+}
+@media (max-width: 600px) {
+  /* No card do celular o botão ⋮ fica à esquerda: o menu abre para a direita, dentro da tela. */
+  .td-actions .action-menu {
+    right: auto;
+    left: 0;
+  }
 }

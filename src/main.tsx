@@ -1,6 +1,8 @@
 import { type ComponentType } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import './globais';
 import { Auditoria } from './telas/Auditoria';
+import { Emprestimos } from './telas/emprestimos/Emprestimos';
 import { Multas } from './telas/Multas';
 import { Perfis } from './telas/Perfis';
 import { Reservas } from './telas/Reservas';
@@ -13,6 +15,7 @@ const telas: Record<string, ComponentType<any>> = {
   auditoria: Auditoria,
   perfis: Perfis,
   reservas: Reservas,
+  emprestimos: Emprestimos,
 };
 
 const raizes = new Map<string, Root>();

@@ -8,11 +8,13 @@ export function Seletor({
   valor,
   aoMudar,
   rotulo,
+  desabilitado = false,
 }: {
   opcoes: Opcao[];
   valor: string;
   aoMudar: (v: string) => void;
   rotulo: string;
+  desabilitado?: boolean;
 }) {
   const [aberto, setAberto] = useState(false);
   const [ativo, setAtivo] = useState(0);
@@ -64,6 +66,7 @@ export function Seletor({
         aria-haspopup="listbox"
         aria-expanded={aberto}
         aria-label={rotulo}
+        disabled={desabilitado}
         onClick={() => {
           setAtivo(indice);
           setAberto(!aberto);
