@@ -3989,5 +3989,12 @@ header h1 span {
 @media (max-width: 768px) {
   .header-logo {
     height: 46px;
+    margin-left: 0;
+  }
+  header h1 {
+    margin-left: 0;
+  }
+  .db-indicator span {
+    display: none;
   }
 }
