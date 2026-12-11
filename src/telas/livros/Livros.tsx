@@ -150,7 +150,6 @@ export function Livros() {
       <div className="page-header">
         <div>
           <h2>Livros</h2>
-          <p className="page-subtitle">Gerencie o acervo bibliográfico da biblioteca.</p>
         </div>
         {escreve && (
           <button className="btn btn-primary" onClick={() => setForm({})}>

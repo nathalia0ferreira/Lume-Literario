@@ -130,8 +130,6 @@ export function Painel() {
     // O canvas só existe depois que as estatísticas chegam.
     [categorias, !!s],
   );
-
-  const nome = usuarioEmail?.split('@')[0];
   const lista = atrasos?.data ?? [];
   const kpis = s && [
     { valor: s.usuarios ?? 0, rotulo: 'Leitores Ativos' },
@@ -152,11 +150,6 @@ export function Painel() {
       <div className="page-header">
         <div>
           <h2>Painel Geral</h2>
-          <p className="page-subtitle">
-            {nome
-              ? `Bem-vindo de volta, ${nome}! Aqui está o resumo atual da biblioteca.`
-              : 'Aqui está o resumo da situação atual da biblioteca.'}
-          </p>
         </div>
       </div>
 

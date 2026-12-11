@@ -100,7 +100,6 @@ export function MeuPerfil({ foco }: { foco?: 'security' }) {
       <div className="page-header">
         <div>
           <h2>Meu Perfil</h2>
-          <p className="page-subtitle">Gerencie suas informações pessoais e de acesso.</p>
         </div>
       </div>
       {alerta}
