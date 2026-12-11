@@ -329,6 +329,9 @@ LEFT JOIN public.livro l ON l.categoria_id = c.categoria_id
 GROUP BY c.nome_categoria
 ORDER BY total DESC;
 $$;
+-- Só a Edge Function (service_role) chama esta função.
+REVOKE EXECUTE ON FUNCTION public.categorias_com_livros() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.categorias_com_livros() TO service_role;
 
 -- Papel RBAC do usuário logado (usado nas políticas de RLS de escrita
 -- abaixo). Lê a própria linha de app_perfil, permitido pela policy

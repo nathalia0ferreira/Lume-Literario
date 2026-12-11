@@ -4,20 +4,30 @@
   "description": "Sistema de gestão de biblioteca — Supabase (PostgreSQL) + Edge Function + front-end em camadas.",
   "type": "module",
   "scripts": {
-    "lint": "eslint \"js/**/*.js\"",
-    "format": "prettier --write \"**/*.{js,css,md,json}\"",
-    "format:check": "prettier --check \"**/*.{js,css,md,json}\"",
+    "lint": "eslint \"public/js/**/*.js\"",
+    "format": "prettier --write \"**/*.{js,ts,tsx,css,md,json}\"",
+    "format:check": "prettier --check \"**/*.{js,ts,tsx,css,md,json}\"",
     "test": "node --test",
-    "build": "node scripts/build.mjs",
-    "check:functions": "deno check supabase/functions/api/index.ts"
+    "build": "tsc && vite build",
+    "check:functions": "deno check supabase/functions/api/index.ts",
+    "dev": "vite",
+    "preview": "vite preview",
+    "typecheck": "tsc"
   },
   "license": "MIT",
   "devDependencies": {
-    "esbuild": "^0.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^9.9.0",
-    "prettier": "^3.3.0"
+    "prettier": "^3.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
   },
-  "allowScripts": {
-    "esbuild@0.23.1": true
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "chart.js": "^4.6.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

@@ -44,7 +44,7 @@ jobs:
       - name: Testes (node --test)
         run: npm test
 
-      - name: Build de produção (esbuild)
+      - name: Build de produção (tsc + Vite)
         run: npm run build
 
       - name: Configurar Deno

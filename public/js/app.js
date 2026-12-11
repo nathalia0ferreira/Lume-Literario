@@ -19,28 +19,6 @@ document.addEventListener('click', (e) => {
     document.getElementById('userDropdown')?.classList.remove('open');
     document.querySelector('.user-menu-btn')?.setAttribute('aria-expanded', 'false');
   }
-  if (!e.target.closest('.action-menu-wrap')) {
-    document.querySelectorAll('.action-menu.open').forEach((m) => m.classList.remove('open'));
-  }
-  // Combo-select (Categoria/Editora, 17/07/2026) reaproveita a mesma classe
-  // .chip-select-dropdown para o dropdown, mas seu invólucro é .combo-select,
-  // não .chip-select — por isso cada regra abaixo é escopada ao próprio
-  // invólucro (".chip-select .chip-select-dropdown" / ".combo-select
-  // .chip-select-dropdown"); um seletor genérico "todo .chip-select-dropdown
-  // da página" fecharia o dropdown de um pelo clique dentro do outro.
-  if (!e.target.closest('.chip-select')) {
-    document.querySelectorAll('.chip-select .chip-select-dropdown').forEach((d) => (d.style.display = 'none'));
-  }
-  if (!e.target.closest('.combo-select')) {
-    document.querySelectorAll('.combo-select .chip-select-dropdown').forEach((d) => (d.style.display = 'none'));
-  }
-  if (!e.target.closest('.csel-wrap')) {
-    document.querySelectorAll('.csel-wrap.csel-open').forEach((w) => {
-      w.querySelector('.csel-panel').style.display = 'none';
-      w.classList.remove('csel-open');
-      w.querySelector('.csel-trigger')?.setAttribute('aria-expanded', 'false');
-    });
-  }
 });
 
 // Inicializa a aplicação após autenticação confirmada
@@ -57,15 +35,13 @@ async function iniciarApp() {
       const inicial = nome[0].toUpperCase();
       document.getElementById('userAvatar').textContent = inicial;
       document.getElementById('userDisplayName').textContent = nome;
-      document.getElementById('dashboardGreeting').textContent =
-        `Bem-vindo de volta, ${nome}! Aqui está o resumo atual da biblioteca.`;
     }
   } catch (err) {
     console.warn('Não foi possível carregar os dados do usuário no cabeçalho.', err);
   }
 
   try {
-    const { error } = await HealthRepo.ping();
+    const { error } = await apiQuery('healthPing');
     setDbStatus(!error);
   } catch {
     setDbStatus(false);
@@ -73,7 +49,7 @@ async function iniciarApp() {
 
   // RBAC: descobre o papel e ajusta a UI
   try {
-    const res = await PerfilRepo.meu();
+    const res = await apiQuery('perfilMeu');
     if (res?.data?.papel) papelAtual = res.data.papel;
     // Conta autenticada, mas sem perfil em app_perfil: a API nega tudo (403).
     // Encerra a sessão e volta ao login com o aviso, em vez de abrir a UI vazia.
@@ -107,8 +83,7 @@ async function iniciarApp() {
   if (navAuditoria) navAuditoria.style.display = papelAtual === 'consulta' ? 'none' : '';
 
   // Na sidebar, começa com dashboard ativo
-  await loadSelects();
-  renderDashboard();
+  window.lumeReact.montar('dashboard');
 }
 
 function showMeuPerfil(focusSection) {
@@ -120,7 +95,7 @@ function showMeuPerfil(focusSection) {
     t.removeAttribute('aria-current');
   });
   document.getElementById('meuPerfil')?.classList.add('active');
-  renderMeuPerfil(focusSection || null);
+  window.lumeReact.montar('meuPerfil', { foco: focusSection });
 }
 
 async function login() {
@@ -178,17 +153,3 @@ window.onload = async function () {
     setTimeout(() => document.getElementById('loginUser')?.focus(), 60);
   }
 };
-
-// Fecha modais ao clicar fora ou pressionar Escape
-document.querySelectorAll('.modal-overlay').forEach((overlay) => {
-  if (overlay.id === 'loginOverlay') return;
-  overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) overlay.classList.remove('active');
-  });
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape')
-    document.querySelectorAll('.modal-overlay.active').forEach((m) => {
-      if (m.id !== 'loginOverlay') m.classList.remove('active');
-    });
-});
