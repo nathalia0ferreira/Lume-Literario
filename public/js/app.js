@@ -19,30 +19,10 @@ document.addEventListener('click', (e) => {
     document.getElementById('userDropdown')?.classList.remove('open');
     document.querySelector('.user-menu-btn')?.setAttribute('aria-expanded', 'false');
   }
-  // Combo-select (Categoria/Editora, 17/07/2026) reaproveita a mesma classe
-  // .chip-select-dropdown para o dropdown, mas seu invólucro é .combo-select,
-  // não .chip-select — por isso cada regra abaixo é escopada ao próprio
-  // invólucro (".chip-select .chip-select-dropdown" / ".combo-select
-  // .chip-select-dropdown"); um seletor genérico "todo .chip-select-dropdown
-  // da página" fecharia o dropdown de um pelo clique dentro do outro.
-  if (!e.target.closest('.chip-select')) {
-    document.querySelectorAll('.chip-select .chip-select-dropdown').forEach((d) => (d.style.display = 'none'));
-  }
-  if (!e.target.closest('.combo-select')) {
-    document.querySelectorAll('.combo-select .chip-select-dropdown').forEach((d) => (d.style.display = 'none'));
-  }
-  if (!e.target.closest('.csel-wrap')) {
-    document.querySelectorAll('.csel-wrap.csel-open').forEach((w) => {
-      w.querySelector('.csel-panel').style.display = 'none';
-      w.classList.remove('csel-open');
-      w.querySelector('.csel-trigger')?.setAttribute('aria-expanded', 'false');
-    });
-  }
 });
 
 // Inicializa a aplicação após autenticação confirmada
 async function iniciarApp() {
-  estilizarSelects();
   document.getElementById('loginOverlay').classList.remove('active');
   document.getElementById('appRoot').style.display = '';
 
@@ -61,7 +41,7 @@ async function iniciarApp() {
   }
 
   try {
-    const { error } = await HealthRepo.ping();
+    const { error } = await apiQuery('healthPing');
     setDbStatus(!error);
   } catch {
     setDbStatus(false);
@@ -69,7 +49,7 @@ async function iniciarApp() {
 
   // RBAC: descobre o papel e ajusta a UI
   try {
-    const res = await PerfilRepo.meu();
+    const res = await apiQuery('perfilMeu');
     if (res?.data?.papel) papelAtual = res.data.papel;
     // Conta autenticada, mas sem perfil em app_perfil: a API nega tudo (403).
     // Encerra a sessão e volta ao login com o aviso, em vez de abrir a UI vazia.

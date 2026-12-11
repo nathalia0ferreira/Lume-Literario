@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Chart from 'chart.js/auto';
+import type { Chart } from 'chart.js';
 import { podeEscrever } from '../lib/api';
 import { useEvento } from '../lib/eventos';
 import { fmtMoeda } from '../lib/formato';
@@ -20,12 +20,21 @@ type Resp<T> = { data: T | null; error: { message: string } | null };
 
 const TOOLTIP = { backgroundColor: '#3b0001', titleColor: '#D4BF82', bodyColor: '#F0E7C4' };
 
-// Monta o gráfico no canvas e destrói ao sair/atualizar.
-function useGrafico(criar: (canvas: HTMLCanvasElement) => Chart | null, deps: unknown[]) {
+type ClasseChart = typeof import('chart.js/auto').default;
+
+// Monta o gráfico no canvas e destrói ao sair/atualizar. O Chart.js só baixa quando o Painel desenha.
+function useGrafico(criar: (C: ClasseChart, canvas: HTMLCanvasElement) => Chart | null, deps: unknown[]) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const grafico = ref.current && criar(ref.current);
-    return () => grafico?.destroy();
+    let grafico: Chart | null = null;
+    let vivo = true;
+    import('chart.js/auto').then(({ default: C }) => {
+      if (vivo && ref.current) grafico = criar(C, ref.current);
+    });
+    return () => {
+      vivo = false;
+      grafico?.destroy();
+    };
   }, deps); // eslint-disable-line react-hooks/exhaustive-deps
   return ref;
 }
@@ -57,9 +66,9 @@ export function Painel() {
   ];
 
   const donut = useGrafico(
-    (canvas) =>
+    (C, canvas) =>
       s
-        ? new Chart(canvas, {
+        ? new C(canvas, {
             type: 'doughnut',
             data: {
               labels: fatias.map((f) => f.rotulo),
@@ -85,10 +94,10 @@ export function Painel() {
   );
 
   const barras = useGrafico(
-    (canvas) => {
+    (C, canvas) => {
       const cats = categorias.slice(0, 8);
       if (!cats.length) return null;
-      return new Chart(canvas, {
+      return new C(canvas, {
         type: 'bar',
         data: {
           labels: cats.map((c) => c.nome || 'Sem cat.'),
