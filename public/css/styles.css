@@ -3956,3 +3956,22 @@ header h1 span {
     letter-spacing: 0.8px;
   }
 }
+/* Topo mesclado ao creme da página (#fff8ee), com a ilustração esmaecida */
+.page-header {
+  background:
+    linear-gradient(90deg, var(--white) 30%, rgba(255, 248, 238, 0.55) 60%, rgba(255, 248, 238, 0.25)),
+    linear-gradient(0deg, var(--white), transparent 35%),
+    url('../assets/fundo-biblioteca.webp') right center / auto 100% no-repeat,
+    var(--white);
+}
+@media (max-width: 768px) {
+  .page-header {
+    margin: -12px -10px 20px;
+    border-radius: 0;
+    background:
+      linear-gradient(90deg, var(--white) 40%, rgba(255, 248, 238, 0.7) 75%, rgba(255, 248, 238, 0.45)),
+      linear-gradient(0deg, var(--white), transparent 35%),
+      url('../assets/fundo-biblioteca.webp') right center / auto 100% no-repeat,
+      var(--white);
+  }
+}
