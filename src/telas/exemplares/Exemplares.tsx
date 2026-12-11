@@ -140,7 +140,6 @@ export function Exemplares() {
       <div className="page-header">
         <div>
           <h2>Exemplares</h2>
-          <p className="page-subtitle">Gerencie as cópias físicas do acervo.</p>
         </div>
         {escreve && (
           <button className="btn btn-primary" onClick={() => setModalNovo(true)}>

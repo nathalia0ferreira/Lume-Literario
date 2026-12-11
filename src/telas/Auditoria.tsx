@@ -147,7 +147,6 @@ export function Auditoria() {
       <div className="page-header">
         <div>
           <h2>Auditoria</h2>
-          <p className="page-subtitle">Histórico completo de ações realizadas no sistema, com quem, quando e o quê.</p>
         </div>
       </div>
 

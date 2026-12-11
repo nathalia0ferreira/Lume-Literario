@@ -146,7 +146,6 @@ export function Perfis() {
       <div className="page-header">
         <div>
           <h2>Perfis e Permissões</h2>
-          <p className="page-subtitle">Gerencie os acessos ao sistema.</p>
         </div>
       </div>
       {alerta}

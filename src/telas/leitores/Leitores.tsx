@@ -103,7 +103,6 @@ export function Leitores() {
       <div className="page-header">
         <div>
           <h2>Leitores</h2>
-          <p className="page-subtitle">Gerencie todos os leitores cadastrados na biblioteca.</p>
         </div>
         {escreve && (
           <button className="btn btn-primary" onClick={() => setForm(true)}>

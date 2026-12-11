@@ -140,7 +140,6 @@ export function Emprestimos({ novo }: { novo?: NovoInicial }) {
       <div className="page-header">
         <div>
           <h2>Empréstimos</h2>
-          <p className="page-subtitle">Gerencie todos os empréstimos da biblioteca.</p>
         </div>
         {escreve && (
           <button className="btn btn-primary" onClick={() => setModalNovo({})}>
