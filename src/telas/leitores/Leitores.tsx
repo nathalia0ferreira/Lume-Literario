@@ -125,8 +125,6 @@ export function Leitores() {
         )}
       </div>
       {alerta}
-      {/* Mensagens escritas pela Central do Leitor (front antigo). */}
-      <div id="usuarioAlert" aria-live="polite" />
 
       <div className="usuarios-kpis">
         <div className="usuarios-kpi-card">

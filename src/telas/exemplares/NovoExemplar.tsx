@@ -4,12 +4,12 @@ import { Modal } from '../../componentes/Modal';
 import { Seletor, type Opcao } from '../../componentes/Seletor';
 import { useAlerta } from '../../componentes/useAlerta';
 
-const STATUS: Opcao[] = [
+export const STATUS: Opcao[] = [
   { valor: 'Disponivel', rotulo: 'Disponível' },
   { valor: 'Manutencao', rotulo: 'Manutenção' },
   { valor: 'Baixado', rotulo: 'Baixado' },
 ];
-const MOTIVOS: Opcao[] = [
+export const MOTIVOS: Opcao[] = [
   { valor: '', rotulo: 'Selecione...' },
   ...['Perda', 'Extravio', 'Danificado', 'Descartado', 'Outro'].map((m) => ({ valor: m, rotulo: m })),
 ];

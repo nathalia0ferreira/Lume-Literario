@@ -29,8 +29,13 @@ export const STATUS_PT = {
   Manutencao: 'Manutenção',
   Baixado: 'Baixado',
 };
-const BADGE = { Disponivel: 'success', Emprestado: 'warning', Manutencao: 'neutro', Baixado: 'danger' };
-const STATUS: Opcao[] = [
+export const BADGE: Record<string, string> = {
+  Disponivel: 'success',
+  Emprestado: 'warning',
+  Manutencao: 'neutro',
+  Baixado: 'danger',
+};
+const STATUS_FILTRO: Opcao[] = [
   { valor: '', rotulo: 'Todos os status' },
   ...Object.entries(STATUS_PT).map(([valor, rotulo]) => ({ valor, rotulo })),
 ];
@@ -78,7 +83,7 @@ export function Exemplares() {
   }, []);
   useEffect(carregarListas, [carregarListas]);
 
-  // Alterar status / excluir ainda são do front antigo (compartilhados com Livros) e avisam por evento.
+  // Alterar status / excluir são modais globais (também abertos pelo Livro) e avisam por evento.
   useEvento(
     'lume:exemplares-mudaram',
     useCallback(() => {
@@ -157,8 +162,6 @@ export function Exemplares() {
         )}
       </div>
       {alerta}
-      {/* Mensagens de excluir/abrir detalhe, escritas pelo front antigo (public/js/ui/exemplares.js). */}
-      <div id="exemplarAlert" aria-live="polite" />
 
       <div className="livros-toolbar">
         <div className="search-row livros-search-row">
@@ -176,7 +179,7 @@ export function Exemplares() {
           </span>
         </div>
         <div className="livros-filters">
-          <Seletor opcoes={STATUS} valor={status} aoMudar={filtro(setStatus)} rotulo="Filtrar por status" />
+          <Seletor opcoes={STATUS_FILTRO} valor={status} aoMudar={filtro(setStatus)} rotulo="Filtrar por status" />
           <Seletor
             opcoes={[{ valor: '', rotulo: 'Todos os livros' }, ...livros]}
             valor={livro}
@@ -307,9 +310,7 @@ export function Exemplares() {
                               <button
                                 role="menuitem"
                                 onClick={acao(() =>
-                                  abrirAlterarStatusExemplar(e.exemplar_id, e.codigo_patrimonial, e.status, () =>
-                                    setRecarga((n) => n + 1),
-                                  ),
+                                  abrirAlterarStatusExemplar(e.exemplar_id, e.codigo_patrimonial, e.status),
                                 )}
                               >
                                 Alterar status

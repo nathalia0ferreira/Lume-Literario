@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { EventoRecolhivel } from '../../componentes/LinhaDoTempo';
 import { podeEscrever } from '../../lib/api';
 import { fmtData, fmtHora, fmtMoeda } from '../../lib/formato';
 import { Modal } from '../../componentes/Modal';
@@ -35,52 +36,13 @@ function linhasDoEvento(ev: EventoEmprestimo, emp: DetalheEmprestimo): Linha[] {
 }
 
 function Evento({ ev, emp }: { ev: EventoEmprestimo; emp: DetalheEmprestimo }) {
-  const [aberto, setAberto] = useState(false);
-  let divisorUsado = false;
   return (
-    <div className={'leitor-evento' + (aberto ? ' expandido' : '')}>
-      <button type="button" className="leitor-evento-resumo" onClick={() => setAberto(!aberto)} aria-expanded={aberto}>
-        {/* svgTimeline (public/js/ui/leitores.js) devolve só ícones fixos do sistema. */}
-        <span
-          className={`leitor-evento-icone leitor-evento-icone--${ev.tipo}`}
-          dangerouslySetInnerHTML={{ __html: svgTimeline(ev.tipo) }}
-        />
-        <span className="leitor-evento-textos">
-          <span className="leitor-evento-titulo">
-            {ev.titulo}
-            {ev.valor != null ? ' · ' + fmtMoeda(ev.valor) : ''}
-          </span>
-          <span className="leitor-evento-subtitulo">{fmtData(ev.quando)}</span>
-        </span>
-        <svg
-          className="leitor-evento-chevron"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <polyline points="6 9 12 15 18 9" />
-        </svg>
-      </button>
-      <div className="leitor-evento-detalhe">
-        {linhasDoEvento(ev, emp).map((l) => {
-          const divisor = l.meta && !divisorUsado;
-          if (l.meta) divisorUsado = true;
-          return (
-            <div
-              key={l.rotulo}
-              className={'leitor-evento-detalhe-item' + (divisor ? ' leitor-evento-detalhe-item--divisor' : '')}
-            >
-              <span>{l.rotulo}</span>
-              <strong>{l.valor}</strong>
-            </div>
-          );
-        })}
-      </div>
-    </div>
+    <EventoRecolhivel
+      tipo={ev.tipo}
+      titulo={ev.titulo + (ev.valor != null ? ' · ' + fmtMoeda(ev.valor) : '')}
+      subtitulo={fmtData(ev.quando)}
+      linhas={linhasDoEvento(ev, emp)}
+    />
   );
 }
 
@@ -113,7 +75,7 @@ export function Detalhe({
     : emp.dias_atraso > 0
       ? { texto: 'Atrasado', classe: 'danger' }
       : { texto: 'Em andamento', classe: 'info' };
-  // Links para os detalhes do front antigo (Livro, Leitor, Exemplar) fecham este modal antes.
+  // Links para os outros detalhes (Livro, Leitor, Exemplar) trocam este modal pelo outro.
   const ir = (abrir: () => void) => () => {
     aoFechar();
     abrir();
