@@ -18,7 +18,7 @@ type Atraso = { emprestimo_id: string; titulo: string; nome: string; dias_atraso
 type Categoria = { nome: string | null; total: number };
 type Resp<T> = { data: T | null; error: { message: string } | null };
 
-const TOOLTIP = { backgroundColor: '#3b0001', titleColor: '#D4BF82', bodyColor: '#F0E7C4' };
+const TOOLTIP = { backgroundColor: '#2e050b', titleColor: '#D4BF82', bodyColor: '#F0E7C4' };
 
 type ClasseChart = typeof import('chart.js/auto').default;
 
@@ -61,7 +61,7 @@ export function Painel() {
   const foraEx = Math.max(0, totalEx - dispEx - empEx);
   const fatias = [
     { cor: '#034601', rotulo: 'Disponíveis', n: dispEx },
-    { cor: '#810102', rotulo: 'Emprestados', n: empEx },
+    { cor: '#6b0f1a', rotulo: 'Emprestados', n: empEx },
     { cor: '#D4BF82', rotulo: 'Fora de circulação', n: foraEx },
   ];
 
