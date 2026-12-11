@@ -153,7 +153,6 @@ async function createLivro() {
   fecharModal('modalNovoLivro');
   showAlert('livroAlert', res.message, 'success');
   pageState.livros = 1;
-  await reloadLivroSelects();
   await renderLivros();
 }
 
@@ -224,7 +223,6 @@ async function updateLivro() {
   }
   fecharModal('modalLivro');
   showAlert('livroAlert', res.message, 'success');
-  await reloadLivroSelects();
   await renderLivros();
 }
 
@@ -625,7 +623,6 @@ async function _confirmarDelete() {
   showAlert('livroAlert', res.message, res.ok ? 'success' : 'error');
   if (res.ok) {
     pageState.livros = 1;
-    await reloadLivroSelects();
     await renderLivros();
   }
 }

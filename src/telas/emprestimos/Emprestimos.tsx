@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { lerPagina, PAGE_SIZE, podeEscrever, type Pagina } from '../../lib/api';
-import { useEmprestimosMudaram } from '../../lib/eventos';
+import { useEvento } from '../../lib/eventos';
 import { fmtData } from '../../lib/formato';
 import { Destaque } from '../../componentes/Destaque';
+import { LinhasCarregando } from '../../componentes/LinhasCarregando';
 import { Paginacao } from '../../componentes/Paginacao';
 import { Seletor, type Opcao } from '../../componentes/Seletor';
 import { useAlerta } from '../../componentes/useAlerta';
@@ -65,6 +66,7 @@ export function Emprestimos({ novo }: { novo?: NovoInicial }) {
   const [vencimento, setVencimento] = useState('');
   const [pagina, setPagina] = useState(1);
   const [resultado, setResultado] = useState<Pagina<Linha> | null>(null);
+  const [carregando, setCarregando] = useState(true);
   const [recarga, setRecarga] = useState(0);
   const [leitores, setLeitores] = useState<Opcao[]>([]);
   const [livros, setLivros] = useState<Opcao[]>([]);
@@ -83,7 +85,8 @@ export function Emprestimos({ novo }: { novo?: NovoInicial }) {
   useEffect(carregarListas, [carregarListas]);
 
   // Devolução feita pelo modal global (aberto daqui ou de outra tela) recarrega a lista.
-  useEmprestimosMudaram(
+  useEvento(
+    'lume:emprestimos-mudaram',
     useCallback(() => {
       setPagina(1);
       setRecarga((n) => n + 1);
@@ -100,7 +103,7 @@ export function Emprestimos({ novo }: { novo?: NovoInicial }) {
 
   useEffect(() => {
     let atual = true;
-    setResultado(null);
+    setCarregando(true);
     lerPagina<Linha>('emprestimosPagina', {
       page: pagina,
       pageSize: PAGE_SIZE,
@@ -109,7 +112,7 @@ export function Emprestimos({ novo }: { novo?: NovoInicial }) {
       usuario_id: leitor,
       livro_id: livro,
       vencimento,
-    }).then((r) => atual && setResultado(r));
+    }).then((r) => atual && (setResultado(r), setCarregando(false)));
     return () => {
       atual = false;
     };
@@ -198,7 +201,7 @@ export function Emprestimos({ novo }: { novo?: NovoInicial }) {
         </div>
       </div>
 
-      <div className="table-wrap">
+      <div className={'table-wrap' + (carregando && resultado ? ' atualizando' : '')} aria-busy={carregando}>
         <table>
           <thead>
             <tr>
@@ -213,11 +216,7 @@ export function Emprestimos({ novo }: { novo?: NovoInicial }) {
           </thead>
           <tbody>
             {!resultado ? (
-              <tr>
-                <td colSpan={7} className="loading">
-                  Carregando...
-                </td>
-              </tr>
+              <LinhasCarregando colunas={7} />
             ) : resultado.error ? (
               <tr>
                 <td colSpan={7} className="empty-state">

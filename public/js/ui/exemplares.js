@@ -200,8 +200,7 @@ function alterarStatusExemplarDetalhe() {
   abrirAlterarStatusExemplar(_detalheExemplarId, _detalheExemplarCodigo, _detalheExemplarStatusAtual, async () => {
     if (_detalheExemplarOrigemLivro) await abrirDetalheExemplar(_detalheExemplarId, true);
     else {
-      pageState.exemplares = pageState.exemplares || 1;
-      await renderExemplares();
+      window.dispatchEvent(new Event('lume:exemplares-mudaram'));
       await abrirDetalheExemplar(_detalheExemplarId, false);
     }
   });
@@ -254,7 +253,6 @@ async function salvarAlterarStatusExemplar() {
   showAlert('alterarStatusExemplarAlert', res.message, res.ok ? 'success' : 'error');
   if (!res.ok) return;
   fecharModal('modalAlterarStatusExemplar');
-  await reloadExemplarSelects();
   if (_alterarStatusExemplarAposSalvar) await _alterarStatusExemplarAposSalvar();
 }
 
@@ -303,13 +301,11 @@ async function _confirmarDeleteExemplar() {
   fecharModal('modalDetalheExemplar');
   showAlert(origemLivro ? 'gerenciarExemplaresAlert' : 'exemplarAlert', res.message, res.ok ? 'success' : 'error');
   if (!res.ok) return;
-  await reloadExemplarSelects();
   if (origemLivro) {
     await carregarGerenciarExemplares();
     await renderLivros();
   } else {
-    pageState.exemplares = 1;
-    await renderExemplares();
+    window.dispatchEvent(new Event('lume:exemplares-mudaram'));
   }
 }
 
@@ -414,144 +410,6 @@ async function adicionarExemplarAoLivro() {
   const statusSel = document.getElementById('gerenciarExemplarStatus');
   if (statusSel) statusSel.value = 'Disponivel';
   toggleGerenciarExemplarMotivo();
-  await reloadExemplarSelects();
   await carregarGerenciarExemplares();
   await renderLivros();
-}
-
-/* ---------- Exemplares ----------
- * Reforma de 16/07/2026 (feedback de design): formulário inline virou modal
- * (mesmo padrão de Livros); UUID sai da interface — código patrimonial é o
- * identificador visual, gerado automaticamente pelo banco; badge de status
- * colorida (com o novo status Manutenção) + menu de ações no lugar do select
- * inline; filtros de status/livro; linha clicável abre o Detalhe do Exemplar. */
-async function renderExemplares() {
-  const term = searchTerm('exemplaresSearch');
-  const status = document.getElementById('exemplarFiltroStatus')?.value || '';
-  const livro_id = document.getElementById('exemplarFiltroLivro')?.value || '';
-  // Filtro "Leitor" (17/07/2026, feedback de design) — "quais livros a Carla
-  // está com". Só lista leitores com empréstimo em aberto agora (ver
-  // reloadExemplarSelects), não todos os leitores ativos.
-  const usuario_id = document.getElementById('exemplarFiltroLeitor')?.value || '';
-  const CM = "document.querySelectorAll('.action-menu.open').forEach(m=>m.classList.remove('open'))";
-  await renderPaginado({
-    tbodyId: 'exemplaresTable',
-    paginationId: 'exemplaresPagination',
-    colspan: 5,
-    section: 'exemplares',
-    fetch: () =>
-      ExemplarRepo.pagina({ page: pageState.exemplares, pageSize: PAGE_SIZE, q: term, status, livro_id, usuario_id }),
-    // Contagem com substantivo próprio (17/07/2026, feedback de design: "12
-    // registro(s)" não dizia o quê) — mesmo padrão de renderUsuarios, que já
-    // sobrescreve o texto padrão de updateHint por um mais específico.
-    onCount: (count) => {
-      const hintEl = document.getElementById('exemplaresHint');
-      const n = Number(count) || 0;
-      if (hintEl) hintEl.textContent = term ? `${n} resultado(s) para "${term}"` : `${n} exemplar(es) cadastrado(s)`;
-    },
-    emptyMsg: 'Nenhum exemplar encontrado.',
-    rowFn: (e) => {
-      const sit = situacaoExemplarBadge(e);
-      const badge = `<span class="badge badge-${sit.classe}">${sanitize(sit.texto)}</span>`;
-      // 19/07/2026, feedback de design: a coluna Situação (badge, só estado
-      // físico) e a coluna Detalhe (texto contextual — leitor/atraso/motivo/
-      // data da baixa) foram separadas de novo, mas dessa vez como DUAS
-      // colunas em vez de reempilhar tudo numa célula só (o problema
-      // original não era mostrar contexto, era misturar dois
-      // conceitos — estado do exemplar vs. situação do empréstimo — na
-      // mesma célula). Ver detalheExemplarColuna.
-      const detalheTxt = detalheExemplarColuna(e);
-      // Menu de ações (17/07/2026): "Ver detalhes" no topo (a linha já é
-      // clicável e abre o mesmo destino — item extra por explicitação/
-      // acessibilidade), separado por divisor das ações administrativas.
-      const itensMenu =
-        e.status !== 'Emprestado'
-          ? `<button role="menuitem" onclick="${CM};abrirDetalheExemplar('${e.exemplar_id}')">Ver detalhes</button>
-             <div class="action-menu-divider"></div>
-             <button role="menuitem" onclick="${CM};abrirAlterarStatusExemplarLinha('${e.exemplar_id}', '${jsAttr(e.codigo_patrimonial)}', '${e.status}')">Alterar status</button>
-             <div class="action-menu-divider"></div>
-             <button role="menuitem" class="action-menu-item--danger" onclick="${CM};deleteExemplar('${e.exemplar_id}')">Excluir</button>`
-          : `<button role="menuitem" onclick="${CM};abrirDetalheExemplar('${e.exemplar_id}')">Ver detalhes</button>
-             <div class="action-menu-divider"></div>
-             <button role="menuitem" disabled title="Registre a devolução antes de alterar o status ou excluir">Excluir</button>`;
-      const acoes = podeEscrever()
-        ? `<div class="action-menu-wrap">
-                <button class="btn-icon" onclick="toggleActionMenu(this)" title="Ações" aria-haspopup="true" aria-label="Ações">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
-                </button>
-                <div class="action-menu" role="menu">${itensMenu}</div>
-               </div>`
-        : '&#8212;';
-      // Livro clicável (17/07/2026): abre o Detalhe do Livro sem precisar
-      // passar pela tela de Livros. stopPropagation evita disparar também o
-      // clique na linha (que abriria o Detalhe do Exemplar).
-      const livroCel = e.livro_id
-        ? `<button type="button" class="btn-link" onclick="event.stopPropagation();${CM};abrirDetalhesLivro('${e.livro_id}')">${destacarTrecho(e.titulo, term) || 'N/A'}</button>`
-        : destacarTrecho(e.titulo, term) || 'N/A';
-      return `<tr class="livro-row" data-id="${e.exemplar_id}" onclick="abrirDetalheExemplar(this.dataset.id)">
-            <td data-label="Código"><span class="exemplar-codigo-destaque codigo-patrimonial">${destacarTrecho(e.codigo_patrimonial, term)}</span></td>
-            <td data-label="Livro">${livroCel}</td>
-            <td data-label="Situação">${badge}</td>
-            <td data-label="Detalhe">${detalheTxt ? `<span class="dias-info">${detalheTxt}</span>` : '—'}</td>
-            <td class="td-actions" onclick="event.stopPropagation()">${acoes}</td>
-        </tr>`;
-    },
-  });
-}
-function abrirAlterarStatusExemplarLinha(id, codigo, statusAtual) {
-  abrirAlterarStatusExemplar(id, codigo, statusAtual, async () => {
-    await renderExemplares();
-  });
-}
-function toggleExemplarMotivoBaixa() {
-  const status = raw('exemplarStatus');
-  const wrap = document.getElementById('exemplarMotivoBaixaWrap');
-  if (wrap) wrap.style.display = status === 'Baixado' ? '' : 'none';
-}
-async function abrirModalNovoExemplar() {
-  const livroSel = document.getElementById('exemplarLivro');
-  if (livroSel) livroSel.value = '';
-  const statusSel = document.getElementById('exemplarStatus');
-  if (statusSel) statusSel.value = 'Disponivel';
-  toggleExemplarMotivoBaixa();
-  const motivoSel = document.getElementById('exemplarMotivoBaixa');
-  if (motivoSel) motivoSel.value = '';
-  const a = document.getElementById('exemplarModalAlert');
-  if (a) a.innerHTML = '';
-  // Preview do próximo código patrimonial (17/07/2026, feedback de design) —
-  // é só uma prévia (a sequence só avança de verdade no cadastro), por isso
-  // o texto não promete o código, mostra "previsto".
-  const previewEl = document.getElementById('exemplarCodigoPreview');
-  if (previewEl) previewEl.textContent = 'Calculando o próximo código...';
-  abrirModal('modalNovoExemplar');
-  const { data: proximo } = await ExemplarRepo.proximoCodigo();
-  if (previewEl)
-    previewEl.textContent = proximo ? `Código previsto: ${proximo}` : 'Gerado automaticamente ao cadastrar.';
-}
-async function createExemplar() {
-  if (pendingOp) return;
-  const livro_id = raw('exemplarLivro');
-  const status = raw('exemplarStatus');
-  const motivo = status === 'Baixado' ? raw('exemplarMotivoBaixa') : null;
-  if (!livro_id) {
-    showAlert('exemplarModalAlert', 'Selecione o livro.', 'error');
-    return;
-  }
-  if (status === 'Baixado' && !motivo) {
-    showAlert('exemplarModalAlert', 'Informe o motivo da baixa.', 'error');
-    return;
-  }
-  pendingOp = true;
-  const btn = document.getElementById('btnCadExemplar');
-  btn.disabled = true;
-  const res = await ExemplarService.criar({ livro_id, status, motivo });
-  btn.disabled = false;
-  pendingOp = false;
-  showAlert('exemplarModalAlert', res.message, res.ok ? 'success' : 'error');
-  if (!res.ok) return;
-  fecharModal('modalNovoExemplar');
-  showAlert('exemplarAlert', res.message, 'success');
-  pageState.exemplares = 1;
-  await reloadExemplarSelects();
-  await renderExemplares();
 }

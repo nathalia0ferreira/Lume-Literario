@@ -15,6 +15,8 @@ declare global {
   function abrirDetalhesLivro(id: string): void;
   function abrirDetalhesLeitor(id: string): void;
   function abrirDetalheExemplar(id: string): void;
+  function abrirAlterarStatusExemplar(id: string, codigo: string, statusAtual: string, aposSalvar: () => void): void;
+  function deleteExemplar(id: string): void;
   function svgTimeline(tipo: string): string;
   // Abertos por src/globais.tsx.
   function abrirDetalhesEmprestimo(id: string): void;

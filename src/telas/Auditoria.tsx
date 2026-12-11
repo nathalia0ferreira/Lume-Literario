@@ -3,6 +3,7 @@ import { lerPagina, PAGE_SIZE, type Pagina } from '../lib/api';
 import { fmtData, fmtHora, hojeStr } from '../lib/formato';
 import { Destaque } from '../componentes/Destaque';
 import { Modal } from '../componentes/Modal';
+import { LinhasCarregando } from '../componentes/LinhasCarregando';
 import { Paginacao } from '../componentes/Paginacao';
 import { Seletor, type Opcao } from '../componentes/Seletor';
 
@@ -96,6 +97,7 @@ export function Auditoria() {
   const [pagina, setPagina] = useState(1);
   const [usuarios, setUsuarios] = useState<Opcao[]>([{ valor: '', rotulo: 'Todos os usuários' }]);
   const [resultado, setResultado] = useState<Pagina<Registro> | null>(null);
+  const [carregando, setCarregando] = useState(true);
   const [aberto, setAberto] = useState<Registro | null>(null);
 
   useEffect(() => {
@@ -115,7 +117,7 @@ export function Auditoria() {
 
   useEffect(() => {
     let atual = true;
-    setResultado(null);
+    setCarregando(true);
     lerPagina<Registro>('auditoriaPagina', {
       page: pagina,
       pageSize: PAGE_SIZE,
@@ -124,7 +126,7 @@ export function Auditoria() {
       acao,
       entidade,
       ...intervalo(periodo, de, ate),
-    }).then((r) => atual && setResultado(r));
+    }).then((r) => atual && (setResultado(r), setCarregando(false)));
     return () => {
       atual = false;
     };
@@ -183,7 +185,7 @@ export function Auditoria() {
         </div>
       </div>
 
-      <div className="table-wrap">
+      <div className={'table-wrap' + (carregando && resultado ? ' atualizando' : '')} aria-busy={carregando}>
         <table>
           <thead>
             <tr>
@@ -196,11 +198,7 @@ export function Auditoria() {
           </thead>
           <tbody>
             {!resultado ? (
-              <tr>
-                <td colSpan={5} className="loading">
-                  Carregando...
-                </td>
-              </tr>
+              <LinhasCarregando colunas={5} />
             ) : resultado.error ? (
               <tr>
                 <td colSpan={5} className="empty-state">

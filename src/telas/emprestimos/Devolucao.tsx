@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { escrever } from '../../lib/api';
-import { avisarEmprestimosMudaram } from '../../lib/eventos';
+import { avisar } from '../../lib/eventos';
 import { fmtData, fmtMoeda, hojeStr } from '../../lib/formato';
 import { Modal } from '../../componentes/Modal';
 import type { DetalheEmprestimo } from './tipos';
@@ -31,7 +31,7 @@ export function Devolucao({
     const res = await escrever('emprestimoDevolver', { id });
     setOcupado(false);
     aoTerminar(res.message, res.ok);
-    if (res.ok) avisarEmprestimosMudaram();
+    if (res.ok) avisar('lume:emprestimos-mudaram');
   }
 
   if (!emp) return null;

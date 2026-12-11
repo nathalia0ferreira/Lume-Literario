@@ -3,6 +3,7 @@ import { escrever, lerPagina, PAGE_SIZE, podeEscrever, type Pagina } from '../li
 import { fmtData } from '../lib/formato';
 import { Destaque } from '../componentes/Destaque';
 import { Modal } from '../componentes/Modal';
+import { LinhasCarregando } from '../componentes/LinhasCarregando';
 import { Paginacao } from '../componentes/Paginacao';
 import { Seletor, type Opcao } from '../componentes/Seletor';
 import { useAlerta } from '../componentes/useAlerta';
@@ -52,6 +53,7 @@ export function Reservas({ leitor, livroId }: ReservasProps) {
   const [filtro, setFiltro] = useState<Status | null>(null);
   const [pagina, setPagina] = useState(1);
   const [resultado, setResultado] = useState<Pagina<Reserva> | null>(null);
+  const [carregando, setCarregando] = useState(true);
   const [recarga, setRecarga] = useState(0);
   const [ocupado, setOcupado] = useState(false);
   const [aberta, setAberta] = useState<Reserva | null>(null);
@@ -94,9 +96,9 @@ export function Reservas({ leitor, livroId }: ReservasProps) {
 
   useEffect(() => {
     let atual = true;
-    setResultado(null);
+    setCarregando(true);
     lerPagina<Reserva>('reservasPagina', { page: pagina, pageSize: PAGE_SIZE, q: termo, status: filtro }).then(
-      (r) => atual && setResultado(r),
+      (r) => atual && (setResultado(r), setCarregando(false)),
     );
     return () => {
       atual = false;
@@ -272,7 +274,7 @@ export function Reservas({ leitor, livroId }: ReservasProps) {
                 : `${total} reserva(s)`)}
         </span>
       </div>
-      <div className="table-wrap">
+      <div className={'table-wrap' + (carregando && resultado ? ' atualizando' : '')} aria-busy={carregando}>
         <table>
           <thead>
             <tr>
@@ -286,11 +288,7 @@ export function Reservas({ leitor, livroId }: ReservasProps) {
           </thead>
           <tbody>
             {!resultado ? (
-              <tr>
-                <td colSpan={6} className="loading">
-                  Carregando...
-                </td>
-              </tr>
+              <LinhasCarregando colunas={6} />
             ) : resultado.error ? (
               <tr>
                 <td colSpan={6} className="empty-state">
