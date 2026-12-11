@@ -3975,3 +3975,9 @@ header h1 span {
       var(--white);
   }
 }
+/* Logo quadrado: o padding entra na conta, então trava a proporção */
+.header-logo {
+  aspect-ratio: 1;
+  width: auto;
+  object-fit: contain;
+}
