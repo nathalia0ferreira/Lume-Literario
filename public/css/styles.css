@@ -3912,6 +3912,7 @@ header h1 span {
   .stats {
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;
+    grid-auto-rows: 1fr;
   }
   .stat-card .kpi-sub {
     display: none;
