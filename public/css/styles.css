@@ -3655,3 +3655,78 @@ tbody tr:has(.action-menu.open) {
     animation: none;
   }
 }
+
+/* ===== Estilo "biblioteca" (mockup do Painel) ===== */
+header {
+  background: linear-gradient(100deg, var(--primary-deep), var(--primary) 55%, var(--primary-dark));
+  border-bottom: 1px solid var(--gold);
+}
+.page-header {
+  position: relative;
+  margin: -32px -36px 24px;
+  padding: 28px 36px 34px;
+  background: url('../assets/fundo-biblioteca.webp') right center / cover no-repeat;
+}
+.page-header h2 {
+  font-size: clamp(28px, 4vw, 44px);
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.page-header h2::before {
+  content: '✦';
+  display: block;
+  font-size: 18px;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+.page-subtitle {
+  font-style: italic;
+  font-size: 17px;
+}
+.overdue-banner {
+  background: rgba(129, 1, 2, 0.06);
+  border: 1px solid rgba(129, 1, 2, 0.2);
+  border-radius: 999px;
+  padding: 14px 22px;
+  font-size: 16px;
+}
+/* Cards alternam vermelho com arco e creme, como no mockup */
+.stat-card,
+.stat-card.green,
+.stat-card.gold,
+.stat-card.teal,
+.stat-card.slate,
+.stat-card.amber {
+  background: var(--primary-dark) url('../assets/card-vermelho.webp') right center / cover no-repeat;
+  border: 1px solid var(--gold);
+  box-shadow: 0 6px 18px rgba(90, 0, 1, 0.18);
+}
+.stat-card::after {
+  display: none;
+}
+.stats > .stat-card:nth-child(even) {
+  background: var(--surface);
+  color: var(--primary);
+}
+.stats > .stat-card:nth-child(even) .kpi-value {
+  color: var(--primary);
+}
+.stats > .stat-card:nth-child(even) .kpi-label,
+.stats > .stat-card:nth-child(even) .kpi-sub {
+  color: var(--text-muted);
+}
+.stat-card .kpi-label {
+  letter-spacing: 1.5px;
+}
+@media (min-width: 900px) {
+  .stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 768px) {
+  .page-header {
+    margin: 0 0 20px;
+    padding: 20px 16px;
+    border-radius: 12px;
+  }
+}
