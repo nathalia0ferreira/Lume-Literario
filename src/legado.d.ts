@@ -10,6 +10,7 @@ declare global {
   ): Promise<{ data: T | null; count?: number | null; error: { message: string } | null }>;
   function apiWrite(action: string, payload?: object): Promise<{ ok: boolean; message: string }>;
   let papelAtual: 'admin' | 'bibliotecario' | 'consulta';
+  let usuarioEmail: string;
   function showSection(id: string, btn: HTMLElement | null, dados?: object): Promise<void>;
   // Detalhes do front antigo, abertos a partir das telas React.
   function abrirDetalhesLivro(id: string): void;

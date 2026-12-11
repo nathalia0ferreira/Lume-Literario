@@ -10,7 +10,6 @@
     />
     <link rel="stylesheet" href="css/styles.css" />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   </head>
   <body>
     <div class="container" id="appRoot" style="display: none">
@@ -276,85 +275,7 @@
         <!-- MAIN CONTENT -->
         <main role="main" class="main-content">
           <!-- DASHBOARD -->
-          <section id="dashboard" class="section active" role="tabpanel">
-            <div class="page-header">
-              <div>
-                <h2>Painel Geral</h2>
-                <p class="page-subtitle" id="dashboardGreeting">Aqui está o resumo da situação atual da biblioteca.</p>
-              </div>
-            </div>
-
-            <!-- Banner de atrasos (visível apenas quando há atrasos) -->
-            <div class="overdue-banner" id="overduesBanner" style="display: none">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                aria-hidden="true"
-              >
-                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-                <line x1="12" y1="9" x2="12" y2="13" />
-                <line x1="12" y1="17" x2="12.01" y2="17" />
-              </svg>
-              <strong id="overduesCount">0</strong> empréstimo(s) em atraso.
-            </div>
-
-            <!-- KPIs -->
-            <div class="stats" id="statsContainer" aria-live="polite"><div class="loading">Carregando...</div></div>
-
-            <!-- Gráficos -->
-            <div class="charts-row" id="chartsRow" style="display: none">
-              <div class="chart-card">
-                <h3 class="chart-title">Disponibilidade do Acervo</h3>
-                <div class="chart-wrap-donut"><canvas id="chartDisponibilidade"></canvas></div>
-                <div class="chart-legend" id="legendDisponibilidade"></div>
-              </div>
-              <div class="chart-card">
-                <h3 class="chart-title">Livros por Categoria</h3>
-                <div class="chart-wrap-bar"><canvas id="chartCategorias"></canvas></div>
-              </div>
-            </div>
-
-            <!-- Tabela de atrasos -->
-            <div class="dashboard-block">
-              <h3 class="block-title">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="12" y1="8" x2="12" y2="12" />
-                  <line x1="12" y1="16" x2="12.01" y2="16" />
-                </svg>
-                Empréstimos em Atraso
-              </h3>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th scope="col">Livro</th>
-                      <th scope="col">Leitor</th>
-                      <th scope="col">Situação</th>
-                      <th scope="col">Dias</th>
-                      <th scope="col">Multa</th>
-                      <th scope="col">Ação</th>
-                    </tr>
-                  </thead>
-                  <tbody id="atrasosTable">
-                    <tr>
-                      <td colspan="6" class="loading">Carregando...</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </section>
+          <section id="dashboard" class="section active" role="tabpanel"></section>
 
           <!-- LEITORES -->
           <section id="usuarios" class="section" role="tabpanel"></section>
@@ -1299,7 +1220,6 @@
     <script src="js/repositories.js"></script>
     <script src="js/services.js"></script>
     <script src="js/ui/base.js"></script>
-    <script src="js/ui/painel.js"></script>
     <script src="js/ui/leitores.js"></script>
     <script src="js/ui/seletores.js"></script>
     <script src="js/ui/livros.js"></script>
