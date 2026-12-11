@@ -3981,3 +3981,13 @@ header h1 span {
   width: auto;
   object-fit: contain;
 }
+/* O PNG já tem margem própria: sem padding o desenho ocupa o quadro */
+.header-logo {
+  padding: 0;
+  height: 56px;
+}
+@media (max-width: 768px) {
+  .header-logo {
+    height: 46px;
+  }
+}
