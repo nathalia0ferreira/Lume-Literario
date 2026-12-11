@@ -10,8 +10,8 @@
 CREATE EXTENSION IF NOT EXISTS pgcrypto;  -- gen_random_uuid()
 -- Schema `extensions` (não `public`), mesmo padrão já usado para pgcrypto/uuid-ossp
 -- neste projeto — evita o aviso "Extension in Public" do Supabase Advisor.
-CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA extensions;  -- normalizar_busca() — ajuste anterior (busca fuzzy)
-CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA extensions;   -- índices/fuzzy match — ajuste anterior (busca fuzzy)
+CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA extensions;  -- normalizar_busca() — busca fuzzy
+CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA extensions;   -- índices/fuzzy match — busca fuzzy
 
 -- ------------------------------------------------------------
 -- 1. TABELAS
@@ -329,6 +329,9 @@ LEFT JOIN public.livro l ON l.categoria_id = c.categoria_id
 GROUP BY c.nome_categoria
 ORDER BY total DESC;
 $$;
+-- Só a Edge Function (service_role) chama esta função.
+REVOKE EXECUTE ON FUNCTION public.categorias_com_livros() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.categorias_com_livros() TO service_role;
 
 -- Papel RBAC do usuário logado (usado nas políticas de RLS de escrita
 -- abaixo). Lê a própria linha de app_perfil, permitido pela policy

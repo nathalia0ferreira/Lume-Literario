@@ -3,7 +3,7 @@
 // (o parser padrão do ESLint não entende a sintaxe TS nem os imports https:// do Deno).
 export default [
   {
-    files: ['js/**/*.js'],
+    files: ['public/js/**/*.js'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'script',
