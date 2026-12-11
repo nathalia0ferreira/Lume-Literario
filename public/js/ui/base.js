@@ -51,10 +51,6 @@ function showSection(id, btn, dados) {
       await loadSelects();
       await renderLivros();
     },
-    exemplares: async () => {
-      await reloadLivroSelects();
-      await renderExemplares();
-    },
   };
   // Retorna a promise do carregamento da seção para quem precisar aguardá-la
   // (ex.: novaAcaoParaLeitor, que só pode pré-preencher o leitor depois que
@@ -78,7 +74,6 @@ function rerender(section) {
   ({
     usuarios: renderUsuarios,
     livros: renderLivros,
-    exemplares: renderExemplares,
   })[section]?.();
 }
 
@@ -92,52 +87,11 @@ function popularSelect(ids, data, mapFn, placeholder = 'Selecione...') {
     if (el) el.innerHTML = opts;
   });
 }
-async function reloadExemplarSelects() {
-  // Filtro "Leitor" da tela de Exemplares (17/07/2026, feedback de design) —
-  // só lista quem tem empréstimo em aberto agora (lista pequena e útil como
-  // filtro, ao contrário de todos os leitores ativos da biblioteca).
-  const filtroLeitorEx = document.getElementById('exemplarFiltroLeitor');
-  if (filtroLeitorEx) {
-    const { data: leitores, error: errLeitores } = await ExemplarRepo.leitoresComEmprestimo();
-    if (!errLeitores) {
-      const atual = filtroLeitorEx.value;
-      popularSelect(
-        'exemplarFiltroLeitor',
-        leitores || [],
-        (u) => `<option value="${u.usuario_id}">${sanitize(u.nome)}</option>`,
-        'Todos os leitores',
-      );
-      filtroLeitorEx.value = atual;
-    }
-  }
-}
-async function reloadLivroSelects() {
-  const { data, error } = await LivroRepo.listarBasico();
-  if (error) {
-    console.warn('reloadLivroSelects:', error.message);
-    return;
-  }
-  const livros = data || [];
-  popularSelect('exemplarLivro', livros, (l) => `<option value="${l.livro_id}">${sanitize(l.titulo)}</option>`);
-  // Filtro de Livro na tela de Exemplares (16/07/2026, reforma da tela).
-  const filtroLivroEx = document.getElementById('exemplarFiltroLivro');
-  if (filtroLivroEx) {
-    const atualEx = filtroLivroEx.value;
-    popularSelect(
-      'exemplarFiltroLivro',
-      livros,
-      (l) => `<option value="${l.livro_id}">${sanitize(l.titulo)}</option>`,
-      'Todos os livros',
-    );
-    filtroLivroEx.value = atualEx;
-  }
-}
 async function loadSelects() {
-  const [cats, eds, auts, livs] = await Promise.all([
+  const [cats, eds, auts] = await Promise.all([
     CatalogoRepo.categorias(),
     CatalogoRepo.editoras(),
     CatalogoRepo.autores(),
-    LivroRepo.listarBasico(),
   ]);
   // Cache global de autores/categorias/editoras para os seletores pesquisáveis
   // com criação rápida (chip-select de autor, combo-select de
@@ -177,11 +131,6 @@ async function loadSelects() {
       _editorasData.map((e) => `<option value="${e.editora_id}">${sanitize(e.nome_editora)}</option>`).join('');
     cselSyncFromHidden('cselLivroEditora');
   }
-
-  // Outros selects do sistema
-  document.getElementById('exemplarLivro').innerHTML =
-    '<option value="">Selecione...</option>' +
-    (livs.data || []).map((l) => `<option value="${l.livro_id}">${sanitize(l.titulo)}</option>`).join('');
 }
 
 /* ---------- Skeleton comum das telas paginadas (tabela + busca + paginação) ---------- */
@@ -204,8 +153,19 @@ async function renderPaginado({
 }) {
   const tbody = document.getElementById(tbodyId);
   const paginationEl = document.getElementById(paginationId);
-  tbody.innerHTML = `<tr><td colspan="${colspan}" class="loading">${loadingMsg}</td></tr>`;
+  // Recarga (busca/filtro/página) mantém as linhas atuais esmaecidas; só a primeira carga mostra o esqueleto.
+  const wrap = tbody.closest('.table-wrap');
+  const temLinhas = tbody.rows.length && !tbody.querySelector('.loading, .empty-state, .linha-esqueleto');
+  if (temLinhas) wrap?.classList.add('atualizando');
+  else
+    tbody.innerHTML =
+      `<tr class="linha-esqueleto" aria-hidden="true">${'<td><span class="esqueleto"></span></td>'.repeat(colspan)}</tr>`.repeat(
+        5,
+      ) + `<tr class="sr-only"><td colspan="${colspan}">${loadingMsg}</td></tr>`;
+  wrap?.setAttribute('aria-busy', 'true');
   const { data, count, error } = await fetch();
+  wrap?.classList.remove('atualizando');
+  wrap?.setAttribute('aria-busy', 'false');
   if (error) {
     tbody.innerHTML = `<tr><td colspan="${colspan}" class="empty-state">Erro: ${sanitize(error.message)}</td></tr>`;
     paginationEl.innerHTML = '';

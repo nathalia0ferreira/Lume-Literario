@@ -1,13 +1,13 @@
 import { useEffect } from 'react';
 
-// Avisa a tela de Empréstimos que algo mudou fora dela (ex.: devolução feita pelo modal global).
-const EMPRESTIMOS_MUDARAM = 'lume:emprestimos-mudaram';
+// Avisa uma tela React que algo mudou fora dela (modal global ou front antigo).
+type Evento = 'lume:emprestimos-mudaram' | 'lume:exemplares-mudaram';
 
-export const avisarEmprestimosMudaram = () => window.dispatchEvent(new Event(EMPRESTIMOS_MUDARAM));
+export const avisar = (nome: Evento) => window.dispatchEvent(new Event(nome));
 
-export function useEmprestimosMudaram(fn: () => void) {
+export function useEvento(nome: Evento, fn: () => void) {
   useEffect(() => {
-    window.addEventListener(EMPRESTIMOS_MUDARAM, fn);
-    return () => window.removeEventListener(EMPRESTIMOS_MUDARAM, fn);
-  }, [fn]);
+    window.addEventListener(nome, fn);
+    return () => window.removeEventListener(nome, fn);
+  }, [nome, fn]);
 }

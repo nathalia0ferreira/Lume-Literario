@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { escrever, podeEscrever } from '../lib/api';
 import { fmtData } from '../lib/formato';
+import { LinhasCarregando } from '../componentes/LinhasCarregando';
 import { Modal } from '../componentes/Modal';
 import { Seletor, type Opcao } from '../componentes/Seletor';
 import { useAlerta } from '../componentes/useAlerta';
@@ -197,11 +198,7 @@ export function Perfis() {
           </thead>
           <tbody>
             {!perfis ? (
-              <tr>
-                <td colSpan={4} className="loading">
-                  Carregando...
-                </td>
-              </tr>
+              <LinhasCarregando colunas={4} />
             ) : erro ? (
               <tr>
                 <td colSpan={4} className="empty-state">

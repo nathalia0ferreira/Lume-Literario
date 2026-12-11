@@ -3617,3 +3617,40 @@ tbody tr:has(.action-menu.open) {
     left: 0;
   }
 }
+
+/* Carregamento: esqueleto na primeira carga, linhas esmaecidas nas recargas (sem a tabela "piscar"). */
+.esqueleto {
+  display: block;
+  height: 12px;
+  width: 70%;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    rgba(212, 191, 130, 0.18) 25%,
+    rgba(212, 191, 130, 0.38) 50%,
+    rgba(212, 191, 130, 0.18) 75%
+  );
+  background-size: 200% 100%;
+  animation: esqueleto-brilho 1.2s ease-in-out infinite;
+}
+.linha-esqueleto td:nth-child(odd) .esqueleto {
+  width: 45%;
+}
+@keyframes esqueleto-brilho {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+.table-wrap.atualizando tbody {
+  opacity: 0.5;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto {
+    animation: none;
+  }
+}

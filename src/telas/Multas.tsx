@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { escrever, lerPagina, PAGE_SIZE, podeEscrever, type Pagina } from '../lib/api';
 import { fmtMoeda } from '../lib/formato';
 import { Destaque } from '../componentes/Destaque';
+import { LinhasCarregando } from '../componentes/LinhasCarregando';
 import { Paginacao } from '../componentes/Paginacao';
 import { useAlerta } from '../componentes/useAlerta';
 
@@ -21,6 +22,7 @@ export function Multas() {
   const [termo, setTermo] = useState('');
   const [pagina, setPagina] = useState(1);
   const [resultado, setResultado] = useState<Pagina<Multa> | null>(null);
+  const [carregando, setCarregando] = useState(true);
   const [recarga, setRecarga] = useState(0);
   const [pagando, setPagando] = useState(false);
   const [alerta, mostrarAlerta] = useAlerta();
@@ -36,9 +38,12 @@ export function Multas() {
 
   useEffect(() => {
     let atual = true;
-    setResultado(null);
+    setCarregando(true);
     lerPagina<Multa>('multasPagina', { page: pagina, pageSize: PAGE_SIZE, q: termo }).then((r) => {
-      if (atual) setResultado(r);
+      if (atual) {
+        setResultado(r);
+        setCarregando(false);
+      }
     });
     return () => {
       atual = false;
@@ -75,7 +80,7 @@ export function Multas() {
           {resultado && !resultado.error && (termo ? `${total} resultado(s) para "${termo}"` : `${total} registro(s)`)}
         </span>
       </div>
-      <div className="table-wrap">
+      <div className={'table-wrap' + (carregando && resultado ? ' atualizando' : '')} aria-busy={carregando}>
         <table>
           <thead>
             <tr>
@@ -91,11 +96,7 @@ export function Multas() {
           </thead>
           <tbody>
             {!resultado ? (
-              <tr>
-                <td colSpan={8} className="loading">
-                  Carregando...
-                </td>
-              </tr>
+              <LinhasCarregando colunas={8} />
             ) : resultado.error ? (
               <tr>
                 <td colSpan={8} className="empty-state">
