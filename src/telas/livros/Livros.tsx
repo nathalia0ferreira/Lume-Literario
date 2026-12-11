@@ -172,8 +172,6 @@ export function Livros() {
         )}
       </div>
       {alerta}
-      {/* Mensagens escritas pelo front antigo (Detalhe do Livro / exemplares). */}
-      <div id="livroAlert" aria-live="polite" />
 
       <div className="livros-toolbar">
         <div className="search-row livros-search-row">

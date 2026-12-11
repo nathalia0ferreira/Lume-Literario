@@ -12,21 +12,25 @@ declare global {
   let papelAtual: 'admin' | 'bibliotecario' | 'consulta';
   let usuarioEmail: string;
   function showSection(id: string, btn: HTMLElement | null, dados?: object): Promise<void>;
-  // Detalhes do front antigo, abertos a partir das telas React.
+  // Modais globais, abertos por src/globais.tsx.
   function abrirDetalhesLivro(id: string): void;
   function abrirDetalhesLeitor(id: string): void;
-  function abrirDetalheExemplar(id: string): void;
-  function abrirAlterarStatusExemplar(id: string, codigo: string, statusAtual: string, aposSalvar: () => void): void;
+  function abrirDetalheExemplar(id: string, livroOrigem?: string): void;
+  function abrirAlterarStatusExemplar(id: string, codigo: string, statusAtual: string): void;
   function deleteExemplar(id: string): void;
   function abrirGerenciarExemplares(livroId: string): void;
-  function svgTimeline(tipo: string): string;
-  // Abertos por src/globais.tsx.
   function abrirDetalhesEmprestimo(id: string): void;
   function abrirDevolucaoEmprestimo(id: string): void;
   interface Window {
     lumeReact: { montar(secao: string, dados?: object): boolean };
-    abrirDetalhesEmprestimo(id: string): void;
-    abrirDevolucaoEmprestimo(id: string): void;
+    abrirDetalhesEmprestimo: typeof abrirDetalhesEmprestimo;
+    abrirDevolucaoEmprestimo: typeof abrirDevolucaoEmprestimo;
+    abrirDetalhesLivro: typeof abrirDetalhesLivro;
+    abrirDetalhesLeitor: typeof abrirDetalhesLeitor;
+    abrirDetalheExemplar: typeof abrirDetalheExemplar;
+    abrirAlterarStatusExemplar: typeof abrirAlterarStatusExemplar;
+    deleteExemplar: typeof deleteExemplar;
+    abrirGerenciarExemplares: typeof abrirGerenciarExemplares;
     openEditLivro(id: string): void;
     openEditUsuario(id: string): void;
   }

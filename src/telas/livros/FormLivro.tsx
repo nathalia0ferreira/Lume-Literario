@@ -19,7 +19,7 @@ type Edicao = {
 const comoItens = (dados: Record<string, unknown>[] | null, id: string, nome: string): Item[] =>
   (dados ?? []).map((d) => ({ id: String(d[id]), nome: String(d[nome]) }));
 
-// Cadastro (sem id) ou edição de livro. Aberto pela tela e pelo Detalhe do Livro (front antigo).
+// Cadastro (sem id) ou edição de livro. Aberto pela tela e pelo Detalhe do Livro.
 export function FormLivro({
   id,
   aoFechar,

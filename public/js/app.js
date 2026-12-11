@@ -19,9 +19,6 @@ document.addEventListener('click', (e) => {
     document.getElementById('userDropdown')?.classList.remove('open');
     document.querySelector('.user-menu-btn')?.setAttribute('aria-expanded', 'false');
   }
-  if (!e.target.closest('.action-menu-wrap')) {
-    document.querySelectorAll('.action-menu.open').forEach((m) => m.classList.remove('open'));
-  }
   // Combo-select (Categoria/Editora, 17/07/2026) reaproveita a mesma classe
   // .chip-select-dropdown para o dropdown, mas seu invólucro é .combo-select,
   // não .chip-select — por isso cada regra abaixo é escopada ao próprio
@@ -176,18 +173,3 @@ window.onload = async function () {
     setTimeout(() => document.getElementById('loginUser')?.focus(), 60);
   }
 };
-
-// Fecha modais ao clicar fora ou pressionar Escape
-document.querySelectorAll('.modal-overlay').forEach((overlay) => {
-  if (overlay.id === 'loginOverlay') return;
-  overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) overlay.classList.remove('active');
-  });
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape')
-    // Só os modais antigos (com id); os do React (src/componentes/Modal.tsx) fecham sozinhos.
-    document.querySelectorAll('.modal-overlay.active[id]').forEach((m) => {
-      if (m.id !== 'loginOverlay') m.classList.remove('active');
-    });
-});
