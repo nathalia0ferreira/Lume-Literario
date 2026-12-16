@@ -58,8 +58,6 @@ body {
 }
 
 .container {
-  max-width: 1440px;
-  margin: 0 auto;
   background: var(--white);
   border: 1px solid var(--gold);
   box-shadow:
@@ -3155,8 +3153,7 @@ tbody tr:hover {
 }
 /* Indicador discreto de contagem (18/07/2026, feedback de design —
    substitui .exemplar-situacao-info, removida por ficar sem uso: a coluna
-   Situação da tabela de Exemplares voltou a ser só o badge de status. Ver
-   ajuste anterior). Reaproveitado em 19/07/2026 pela coluna Reservas da tabela
+   Situação da tabela de Exemplares voltou a ser só o badge de status). Reaproveitado em 19/07/2026 pela coluna Reservas da tabela
    de Livros (ver reservasColunaHTML). Só o número, com tooltip explicando
    o que ele significa. Usa a paleta dourada já existente, sem cor nova, e
    sem emoji (mesma decisão de sempre). */
@@ -3443,7 +3440,7 @@ tbody tr:hover {
   }
 }
 
-/* Destaque do trecho encontrado na busca (Requisito 8, opcional — ajuste anterior:
+/* Destaque do trecho encontrado na busca (Requisito 8, opcional:
    mecanismo de busca inteligente). Cores de identidade do projeto, não o
    amarelo padrão do navegador. */
 mark {
