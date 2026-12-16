@@ -79,7 +79,6 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 3px solid var(--gold);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -3659,7 +3658,6 @@ tbody tr:has(.action-menu.open) {
 /* ===== Estilo "biblioteca" (mockup do Painel) ===== */
 header {
   background: linear-gradient(100deg, var(--primary-deep), var(--primary) 55%, var(--primary-dark));
-  border-bottom: 1px solid var(--gold);
 }
 .page-header {
   position: relative;
