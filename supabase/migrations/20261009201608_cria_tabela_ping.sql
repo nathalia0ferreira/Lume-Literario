@@ -2,7 +2,7 @@ create table public.ping (
   id smallint primary key default 1 check (id = 1),
   atualizado_em timestamptz not null default now()
 );
-comment on table public.ping is 'Linha única usada para verificar a conexão com o banco';
+comment on table public.ping is 'Linha única para verificação de disponibilidade';
 
 alter table public.ping enable row level security;
 
