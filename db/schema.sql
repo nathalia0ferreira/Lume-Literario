@@ -430,7 +430,8 @@ BEGIN
     IF v_palavra = '' THEN CONTINUE; END IF;
     IF v_texto LIKE ('%' || v_palavra || '%') THEN
       CONTINUE;
-    ELSIF v_palavra <% v_texto THEN
+    -- Código, ISBN, CPF e data não têm "parecido": palavra com número só vale se constar no texto.
+    ELSIF v_palavra !~ '[0-9]' AND v_palavra <% v_texto THEN
       v_alguma_fuzzy := true;
       CONTINUE;
     ELSE
