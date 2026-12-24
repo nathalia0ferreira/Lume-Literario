@@ -2,7 +2,7 @@
 --  Lume Literário — Esquema do banco (PostgreSQL / Supabase)
 --  ESTADO FINAL (após todas as migrations): snake_case + PKs UUID.
 --  Recria toda a estrutura: tabelas, integridade, índices, regras
---  de negócio (funções/triggers/procedure), views, RLS e seed.
+--  de negócio (funções/triggers), views, RLS e seed.
 --  Fonte de verdade para deploy: supabase/migrations/. Este arquivo
 --  é a referência legível e completa do schema resultante.
 -- ============================================================
@@ -261,8 +261,8 @@ BEGIN
   RETURN NEW;
 END; $$;
 
-CREATE OR REPLACE PROCEDURE public.registrar_devolucao(IN p_emprestimo_id uuid)
-LANGUAGE plpgsql SET search_path TO 'public' AS $$
+CREATE OR REPLACE FUNCTION public.registrar_devolucao(p_emprestimo_id uuid)
+RETURNS void LANGUAGE plpgsql SET search_path TO 'public' AS $$
 DECLARE
   v_data_prevista DATE;
   v_dias_atraso   INT;
@@ -305,6 +305,8 @@ BEGIN
     UPDATE reserva SET status = 'Atendida' WHERE reserva_id = v_reserva_id;
   END IF;
 END; $$;
+REVOKE EXECUTE ON FUNCTION public.registrar_devolucao(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.registrar_devolucao(uuid) TO service_role;
 
 CREATE OR REPLACE FUNCTION public.dashboard_stats()
 RETURNS json LANGUAGE sql STABLE SET search_path TO 'public' AS $$
