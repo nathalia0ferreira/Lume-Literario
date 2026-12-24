@@ -211,7 +211,7 @@ function linhasEvento(ev: EventoHistorico, contexto: Contexto): Linha[] {
         L('Devolução', ev.data_devolucao ? fmtData(ev.data_devolucao) : 'Ainda não devolvido'),
         L('Situação', ev.situacao),
         L('Atraso', atraso),
-        L('Multa gerada', ev.multa_valor != null ? fmtMoeda(ev.multa_valor) : null),
+        L('Multa', ev.multa_valor != null ? fmtMoeda(ev.multa_valor) : null),
         resp,
       ];
       break;

@@ -1,6 +1,15 @@
 // Circulação: empréstimos, reservas e multas.
 import type { Contexto, LinhaDetalhe } from '../comum.ts';
-import { buscarPagina, diffDias, mensagemSegura, multaDe, reply, todayStr } from '../comum.ts';
+import {
+  buscarPagina,
+  diffDias,
+  mensagemSegura,
+  multaDe,
+  reply,
+  todayStr,
+  valorDiaMulta,
+  valorMultaAtual,
+} from '../comum.ts';
 
 // Devolve a resposta da ação, ou null se a ação não pertence a esta área.
 export async function acoesCirculacao(ctx: Contexto): Promise<Response | null> {
@@ -69,16 +78,7 @@ export async function acoesCirculacao(ctx: Contexto): Promise<Response | null> {
       // clicáveis e filtrem a tabela, mesmo padrão de emprestimosPagina.
       const filtroEq: Record<string, any> = {};
       if (p.status === 'Ativa' || p.status === 'Atendida' || p.status === 'Cancelada') filtroEq.status = p.status;
-      return await buscarPagina(
-        sb,
-        'vw_reservas_lista',
-        p,
-        [
-          { col: 'data_reserva', asc: true },
-          { col: 'reserva_id', asc: true },
-        ],
-        { eq: filtroEq },
-      );
+      return await buscarPagina(sb, 'vw_reservas_lista', p, { col: 'ordem_chegada', asc: true }, { eq: filtroEq });
     }
     case 'multasPagina':
       return await buscarPagina(sb, 'vw_multas_lista', p, { col: 'multa_id', asc: false });
@@ -118,16 +118,8 @@ export async function acoesCirculacao(ctx: Contexto): Promise<Response | null> {
       // Multa prevista (empréstimo ainda aberto e já atrasado): mesma conta
       // que o procedimento registrar_devolucao() vai cobrar de fato — usada
       // só como prévia no modal de devolução, nunca como valor gravado.
-      let multaPrevista: number | null = null;
-      if (!emp.data_devolucao && diasAtraso > 0) {
-        const { data: cfg } = await sb
-          .from('configuracao')
-          .select('valor_numerico')
-          .eq('chave', 'valor_dia_multa')
-          .maybeSingle();
-        const valorDia = Number(cfg?.valor_numerico ?? 2);
-        multaPrevista = Math.round(diasAtraso * valorDia * 100) / 100;
-      }
+      const multaFechada = !!emp.data_devolucao || !!multa?.pago;
+      const multaPrevista = multaFechada ? null : valorMultaAtual(multa, false, diasAtraso, await valorDiaMulta(sb));
 
       const idsBusca = [emp.emprestimo_id, ...(multa ? [multa.multa_id] : [])].map(String);
       const { data: logs } = await sb
@@ -219,7 +211,8 @@ export async function acoesCirculacao(ctx: Contexto): Promise<Response | null> {
           data_devolucao: emp.data_devolucao,
           situacao,
           dias_atraso: diasAtraso,
-          multa_valor: multa ? Number(multa.valor_total) : null,
+          // Em aberto, o valor gravado está defasado: a tela mostra só multa_prevista.
+          multa_valor: multa && multaFechada ? Number(multa.valor_total) : null,
           multa_pago: multa ? multa.pago : null,
           multa_prevista: multaPrevista,
           // responsavel (19/07/2026, feedback de design — bloco "Resumo" no

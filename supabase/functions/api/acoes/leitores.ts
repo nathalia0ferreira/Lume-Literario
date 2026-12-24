@@ -1,6 +1,17 @@
 // Leitores: listagem, detalhe, cadastro e situação.
 import type { Contexto } from '../comum.ts';
-import { buscarPagina, diffDias, mensagemSegura, multaDe, q, reply, todayStr, validarCPF } from '../comum.ts';
+import {
+  buscarPagina,
+  diffDias,
+  mensagemSegura,
+  multaDe,
+  q,
+  reply,
+  todayStr,
+  validarCPF,
+  valorDiaMulta,
+  valorMultaAtual,
+} from '../comum.ts';
 
 // Devolve a resposta da ação, ou null se a ação não pertence a esta área.
 export async function acoesLeitores(ctx: Contexto): Promise<Response | null> {
@@ -101,6 +112,7 @@ export async function acoesLeitores(ctx: Contexto): Promise<Response | null> {
           .eq('status', 'Ativa')
           .in('livro_id', livrosComFila)
           .order('data_reserva')
+          .order('created_at')
           .order('reserva_id');
         for (const lid of livrosComFila) {
           (filaRows || [])
@@ -138,6 +150,7 @@ export async function acoesLeitores(ctx: Contexto): Promise<Response | null> {
 
       const eventos: any[] = [];
       const hoje = todayStr();
+      const valorDia = await valorDiaMulta(sb);
 
       for (const e of emprestimos) {
         const livro = e.exemplar?.livro?.titulo ?? null;
@@ -148,6 +161,7 @@ export async function acoesLeitores(ctx: Contexto): Promise<Response | null> {
           : hoje > e.data_prevista
             ? diffDias(e.data_prevista, hoje)
             : 0;
+        const valorMulta = valorMultaAtual(multa, !!e.data_devolucao, diasAtraso, valorDia);
         const logCriar = primeiroLog('emprestimo', e.emprestimo_id, 'emprestimo.criar');
         const logDevolver = e.data_devolucao ? ultimoLog('emprestimo', e.emprestimo_id, 'emprestimo.devolver') : null;
 
@@ -167,7 +181,7 @@ export async function acoesLeitores(ctx: Contexto): Promise<Response | null> {
               ? 'Atrasado'
               : 'Ativo',
           dias_atraso: diasAtraso,
-          multa_valor: multa ? Number(multa.valor_total) : null,
+          multa_valor: valorMulta,
           responsavel: logCriar?.usuario_email || null,
         });
 
@@ -179,7 +193,7 @@ export async function acoesLeitores(ctx: Contexto): Promise<Response | null> {
             exemplar: codigo,
             data_devolucao: e.data_devolucao,
             dias_atraso: diasAtraso,
-            multa_valor: multa ? Number(multa.valor_total) : null,
+            multa_valor: valorMulta,
             responsavel: logDevolver?.usuario_email || null,
           });
         }
@@ -192,7 +206,7 @@ export async function acoesLeitores(ctx: Contexto): Promise<Response | null> {
             quando: criadoEm,
             livro,
             motivo: 'Atraso na devolução do exemplar',
-            valor: Number(multa.valor_total),
+            valor: valorMulta ?? 0,
             data_geracao: criadoEm,
             data_pagamento: multa.data_pagamento,
             status: multa.pago ? 'Pago' : 'Pendente',

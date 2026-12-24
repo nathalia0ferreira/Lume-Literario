@@ -90,6 +90,23 @@ export async function buscarPagina(
 // multa.emprestimo_id é único, então o PostgREST devolve a multa embutida como objeto, não lista.
 export const multaDe = (e: any) => (Array.isArray(e.multa) ? e.multa[0] : e.multa) ?? null;
 
+export const valorDiaMulta = async (sb: any): Promise<number> => {
+  const { data } = await sb.from('configuracao').select('valor_numerico').eq('chave', 'valor_dia_multa').maybeSingle();
+  return Number(data?.valor_numerico ?? 2);
+};
+// Valor da multa hoje: em aberto e não paga, corre por dia; depois, vale o gravado (null = sem multa).
+// Cópia de shared/regras.mjs; mesma regra de valor_multa_atual() no banco.
+export const valorMultaAtual = (
+  multa: any,
+  devolvido: boolean,
+  diasAtraso: number,
+  valorDia: number,
+): number | null => {
+  if (devolvido || multa?.pago) return multa ? Number(multa.valor_total) : null;
+  if (diasAtraso <= 0) return null;
+  return Math.round(diasAtraso * Number(multa?.valor_dia ?? valorDia) * 100) / 100;
+};
+
 export const PAPEIS = ['admin', 'bibliotecario', 'consulta'];
 export const ACOES_ESCRITA = new Set([
   'usuarioCriar',

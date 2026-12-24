@@ -46,3 +46,10 @@ export function limparBusca(s) {
     .trim()
     .replace(/[%_\\]/g, ' ');
 }
+
+/** Valor da multa hoje: em aberto e não paga, corre por dia; depois, vale o gravado (null = sem multa). */
+export function valorMultaAtual(multa, devolvido, diasAtraso, valorDia) {
+  if (devolvido || multa?.pago) return multa ? Number(multa.valor_total) : null;
+  if (diasAtraso <= 0) return null;
+  return Math.round(diasAtraso * Number(multa?.valor_dia ?? valorDia) * 100) / 100;
+}

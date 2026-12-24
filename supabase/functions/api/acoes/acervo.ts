@@ -57,6 +57,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
           .eq('livro_id', livroId)
           .eq('status', 'Ativa')
           .order('data_reserva')
+          .order('created_at')
           .order('reserva_id'),
       ]);
       if (e1 || e2 || e3) return reply({ ok: false, message: 'Erro ao consultar disponibilidade.' });
@@ -151,6 +152,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
         .select('reserva_id, usuario:usuario_id(nome), data_reserva, status')
         .eq('livro_id', p.id)
         .order('data_reserva')
+        .order('created_at')
         .order('reserva_id');
       if (er) return reply({ ok: false, message: 'Erro ao carregar reservas: ' + er.message });
       const reservas = (reservasRaw || []) as any[];
@@ -369,6 +371,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
           .eq('livro_id', ex.livro_id)
           .eq('status', 'Ativa')
           .order('data_reserva')
+          .order('created_at')
           .order('reserva_id'),
       ]);
       if (ee) return reply({ ok: false, message: 'Erro ao carregar empréstimos: ' + mensagemSegura(ee) });
