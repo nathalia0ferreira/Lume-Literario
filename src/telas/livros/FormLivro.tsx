@@ -5,6 +5,7 @@ import { Modal } from '../../componentes/Modal';
 import { BuscaSelecao, type Item } from '../../componentes/BuscaSelecao';
 import { useAlerta } from '../../componentes/useAlerta';
 import { CriarRapido, type Tipo } from './CriarRapido';
+import { normalizarISBN } from '../../../shared/regras.mjs';
 
 type Edicao = {
   livro_id: string;
@@ -66,6 +67,7 @@ export function FormLivro({
 
   async function salvar() {
     if (ocupado) return;
+    if (isbn.trim() && !normalizarISBN(isbn)) return mostrarAlerta('ISBN inválido. Verifique os dígitos.', false);
     const dados = {
       titulo: titulo.trim(),
       isbn: isbn.trim(),

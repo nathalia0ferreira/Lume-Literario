@@ -1,6 +1,6 @@
 // Acervo: livros, exemplares e catálogos (categorias, editoras, autores).
 import type { Contexto, LinhaDetalhe } from '../comum.ts';
-import { buscarPagina, diffDias, mensagemSegura, q, reply, todayStr } from '../comum.ts';
+import { buscarPagina, diffDias, mensagemSegura, normalizarISBN, q, reply, todayStr } from '../comum.ts';
 
 // Devolve a resposta da ação, ou null se a ação não pertence a esta área.
 export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
@@ -583,9 +583,11 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
       const { titulo, isbn, ano, categoria_id, editora_id, autoresIds } = p;
       if (!titulo || !isbn || !categoria_id || !editora_id || !(autoresIds || []).length)
         return reply({ ok: false, message: 'Preencha todos os campos obrigatórios, incluindo pelo menos um autor.' });
+      const isbnLimpo = normalizarISBN(isbn);
+      if (!isbnLimpo) return reply({ ok: false, message: 'ISBN inválido. Verifique os dígitos.' });
       const { data: livro, error: e1 } = await sb
         .from('livro')
-        .insert({ titulo, isbn, ano_publicacao: ano, categoria_id, editora_id })
+        .insert({ titulo, isbn: isbnLimpo, ano_publicacao: ano, categoria_id, editora_id })
         .select('livro_id')
         .single();
       if (e1 || !livro) {
@@ -611,9 +613,11 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
       const { id, titulo, isbn, ano, categoria_id, editora_id, autoresIds } = p;
       if (!titulo || !isbn || !categoria_id || !editora_id || !(autoresIds || []).length)
         return reply({ ok: false, message: 'Preencha todos os campos obrigatórios.' });
+      const isbnLimpo = normalizarISBN(isbn);
+      if (!isbnLimpo) return reply({ ok: false, message: 'ISBN inválido. Verifique os dígitos.' });
       const { error: e1 } = await sb
         .from('livro')
-        .update({ titulo, isbn, ano_publicacao: ano, categoria_id, editora_id })
+        .update({ titulo, isbn: isbnLimpo, ano_publicacao: ano, categoria_id, editora_id })
         .eq('livro_id', id);
       if (e1) return reply({ ok: false, message: 'Erro: ' + e1.message });
       await sb.from('livro_autor').delete().eq('livro_id', id);

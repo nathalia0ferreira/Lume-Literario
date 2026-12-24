@@ -8,7 +8,7 @@
 // Executar com:  npm test   (ou)   node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validarCPF } from '../shared/regras.mjs';
+import { normalizarISBN, validarCPF } from '../shared/regras.mjs';
 
 test('aceita um CPF válido', () => {
   assert.equal(validarCPF('529.982.247-25'), true);
@@ -27,4 +27,15 @@ test('rejeita sequências repetidas', () => {
 test('rejeita tamanho inválido', () => {
   assert.equal(validarCPF('123'), false);
   assert.equal(validarCPF(''), false);
+});
+
+test('ISBN: aceita 13 e 10 dígitos e remove hífens', () => {
+  assert.equal(normalizarISBN('978-85-359-0277-8'), '9788535902778');
+  assert.equal(normalizarISBN('0-306-40615-2'), '0306406152');
+  assert.equal(normalizarISBN('080442957x'), '080442957X');
+});
+
+test('ISBN: rejeita texto, dígito errado e vazio', () => {
+  for (const ruim of ['TESTE-ISBN-0001', '9788535902779', '0306406153', '1234567890128', '', null])
+    assert.equal(normalizarISBN(ruim), null);
 });

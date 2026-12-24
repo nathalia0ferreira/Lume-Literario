@@ -34,6 +34,23 @@ export function validarCPF(cpf) {
   return r === parseInt(cpf[10]);
 }
 
+/** ISBN-10 ou 13 sem hífens e espaços, ou null se o dígito verificador não bate. */
+export function normalizarISBN(isbn) {
+  const s = String(isbn ?? '')
+    .replace(/[\s-]/g, '')
+    .toUpperCase();
+  let soma = 0;
+  if (/^97[89]\d{10}$/.test(s)) {
+    for (let i = 0; i < 13; i++) soma += Number(s[i]) * (i % 2 ? 3 : 1);
+    return soma % 10 === 0 ? s : null;
+  }
+  if (/^\d{9}[\dX]$/.test(s)) {
+    for (let i = 0; i < 10; i++) soma += (s[i] === 'X' ? 10 : Number(s[i])) * (10 - i);
+    return soma % 11 === 0 ? s : null;
+  }
+  return null;
+}
+
 /** Normaliza um argumento numérico de paginação (page/pageSize). */
 export function intArg(v, def, max = Number.MAX_SAFE_INTEGER) {
   const n = parseInt(v);
