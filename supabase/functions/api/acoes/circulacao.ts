@@ -274,6 +274,14 @@ export async function acoesCirculacao(ctx: Contexto): Promise<Response | null> {
         .eq('status', 'Ativa')
         .maybeSingle();
       if (dup) return reply({ ok: false, message: 'Este leitor já tem uma reserva ativa para este livro.' });
+      const { count: comLeitor, error: el } = await sb
+        .from('emprestimo')
+        .select('emprestimo_id, exemplar!inner(livro_id)', { count: 'exact', head: true })
+        .eq('usuario_id', usuario_id)
+        .eq('exemplar.livro_id', livro_id)
+        .is('data_devolucao', null);
+      if (el) return reply({ ok: false, message: 'Erro ao verificar empréstimos: ' + mensagemSegura(el) });
+      if (comLeitor) return reply({ ok: false, message: 'Este leitor já está com um exemplar deste livro.' });
       const { data: novaReserva, error } = await sb
         .from('reserva')
         .insert({ usuario_id, livro_id, data_reserva: todayStr(), status: 'Ativa' })
