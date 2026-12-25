@@ -139,7 +139,33 @@ function toggleLoginSenha() {
   }
 }
 function esqueceuSenha() {
-  showAlert('loginAlert', 'Para redefinir a senha, contate o administrador do sistema.', 'error');
+  showAlert(
+    'loginAlert',
+    'Peça ao administrador para remover sua conta. Depois, crie a conta de novo com outra senha.',
+    'error',
+  );
+}
+
+function mostrarCriarConta(mostrar) {
+  document.getElementById('loginSecao').style.display = mostrar ? 'none' : '';
+  document.getElementById('contaSecao').style.display = mostrar ? '' : 'none';
+  document.getElementById(mostrar ? 'contaUsuario' : 'loginUser').focus();
+}
+async function criarConta() {
+  const usuario = document.getElementById('contaUsuario').value.trim();
+  const senha = document.getElementById('contaSenha').value;
+  const avisar = (msg) => showAlert('contaAlert', msg, 'error');
+  if (!usuario) return avisar('Informe o usuário.');
+  if (senha.length < 8) return avisar('A senha deve ter pelo menos 8 caracteres.');
+  if (senha !== document.getElementById('contaConfirmar').value) return avisar('As senhas não coincidem.');
+  const btn = document.getElementById('btnConta');
+  btn.disabled = true;
+  const res = await apiWrite('contaCriar', { usuario, senha });
+  btn.disabled = false;
+  if (!res.ok) return avisar(res.message);
+  document.getElementById('formConta').reset();
+  mostrarCriarConta(false);
+  showAlert('loginAlert', res.message, 'success');
 }
 
 window.onload = async function () {

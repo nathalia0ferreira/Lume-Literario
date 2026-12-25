@@ -325,7 +325,7 @@
             alt="Lume Literário — Sistema de gestão de biblioteca"
           />
         </aside>
-        <section class="login-form">
+        <section class="login-form" id="loginSecao">
           <h2 class="login-title">Bem-vindo de volta</h2>
           <p class="login-desc">Acesse sua conta para continuar</p>
           <div id="loginAlert" aria-live="polite"></div>
@@ -413,6 +413,44 @@
             </svg>
             Entrar
           </button>
+          <a
+            class="login-forgot login-alternar"
+            href="#"
+            onclick="
+              mostrarCriarConta(true);
+              return false;
+            "
+            >Criar conta</a
+          >
+        </section>
+        <section class="login-form" id="contaSecao" style="display: none">
+          <h2 class="login-title">Criar conta</h2>
+          <p class="login-desc">O administrador precisa liberar seu acesso antes do primeiro login.</p>
+          <div id="contaAlert" aria-live="polite"></div>
+          <form
+            id="formConta"
+            onsubmit="
+              criarConta();
+              return false;
+            "
+          >
+            <label class="login-label" for="contaUsuario">Usuário</label>
+            <div class="login-field"><input type="text" id="contaUsuario" autocomplete="username" /></div>
+            <label class="login-label" for="contaSenha">Senha (mínimo de 8 caracteres)</label>
+            <div class="login-field"><input type="password" id="contaSenha" autocomplete="new-password" /></div>
+            <label class="login-label" for="contaConfirmar">Confirmar senha</label>
+            <div class="login-field"><input type="password" id="contaConfirmar" autocomplete="new-password" /></div>
+            <button type="submit" class="login-btn-primary" id="btnConta">Criar conta</button>
+          </form>
+          <a
+            class="login-forgot login-alternar"
+            href="#"
+            onclick="
+              mostrarCriarConta(false);
+              return false;
+            "
+            >Voltar ao login</a
+          >
         </section>
       </div>
     </div>

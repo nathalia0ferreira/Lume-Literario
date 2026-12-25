@@ -7,11 +7,12 @@ import { Seletor, type Opcao } from '../componentes/Seletor';
 import { useAlerta } from '../componentes/useAlerta';
 
 type Papel = 'admin' | 'bibliotecario' | 'consulta';
-type Filtro = Papel | 'pendente' | null;
+type Status = 'liberado' | 'aguardando' | 'sem_conta';
+type Filtro = Papel | 'aguardando' | null;
 type Perfil = {
   email: string;
-  papel: Papel;
-  user_id: string | null;
+  papel: Papel | null;
+  status: Status;
   ultimo_acesso: string | null;
   created_at: string | null;
   criado_por: string | null;
@@ -34,37 +35,35 @@ const PAPEIS: Opcao[] = [
   { valor: 'admin', rotulo: 'Administrador' },
 ];
 
-const BadgePapel = ({ papel }: { papel: Papel }) => (
-  <span className={`badge badge-${PAPEL_COR[papel] || 'info'}`}>{PAPEL_LABEL[papel] || papel}</span>
+const BadgePapel = ({ papel }: { papel: Papel | null }) =>
+  papel ? <span className={`badge badge-${PAPEL_COR[papel]}`}>{PAPEL_LABEL[papel]}</span> : <>—</>;
+const STATUS: Record<Status, [string, string]> = {
+  liberado: ['Liberado', 'success'],
+  aguardando: ['Aguardando liberação', 'warning'],
+  sem_conta: ['Sem conta', 'info'],
+};
+const BadgeStatus = ({ status }: { status: Status }) => (
+  <span className={`badge badge-${STATUS[status][1]}`}>{STATUS[status][0]}</span>
 );
-const BadgeStatus = ({ vinculado }: { vinculado: boolean }) =>
-  vinculado ? (
-    <span className="badge badge-success">Vinculado</span>
-  ) : (
-    <span className="badge badge-warning">Pendente</span>
-  );
 
 export function Perfis() {
   const [perfis, setPerfis] = useState<Perfil[] | null>(null);
   const [erro, setErro] = useState('');
   const [recarga, setRecarga] = useState(0);
   const [filtro, setFiltro] = useState<Filtro>(null);
-  const [email, setEmail] = useState('');
   const [papel, setPapel] = useState<Papel>('consulta');
-  const [senha, setSenha] = useState('');
-  const [confirmar, setConfirmar] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [aberto, setAberto] = useState<Perfil | null>(null);
   const [alerta, mostrarAlerta] = useAlerta();
-  const campoEmail = useRef<HTMLInputElement>(null);
   const tabela = useRef<HTMLTableElement>(null);
 
   useEffect(() => {
     let atual = true;
-    apiQuery<Perfil[]>('perfisListar').then(({ data, error }) => {
+    apiQuery<(Perfil & { user_id?: string | null })[]>('perfisListar').then(({ data, error }) => {
       if (!atual) return;
       setErro(error?.message ?? '');
-      setPerfis(data ?? []);
+      // shortcut: API anterior não envia status e a tela quebraria; remover quando a nova API estiver no ar.
+      setPerfis((data ?? []).map((pf) => ({ ...pf, status: pf.status ?? (pf.user_id ? 'liberado' : 'sem_conta') })));
     });
     return () => {
       atual = false;
@@ -72,17 +71,21 @@ export function Perfis() {
   }, [recarga]);
 
   const lista = perfis ?? [];
-  const contagem = { admin: 0, bibliotecario: 0, consulta: 0, pendente: 0 };
+  const contagem = { admin: 0, bibliotecario: 0, consulta: 0, aguardando: 0 };
   for (const pf of lista) {
-    if (pf.papel in contagem) contagem[pf.papel]++;
-    if (!pf.user_id) contagem.pendente++;
+    if (pf.status === 'liberado' && pf.papel) contagem[pf.papel]++;
+    if (pf.status === 'aguardando') contagem.aguardando++;
   }
-  const visiveis = filtro ? lista.filter((pf) => (filtro === 'pendente' ? !pf.user_id : pf.papel === filtro)) : lista;
+  const visiveis = filtro
+    ? lista.filter((pf) =>
+        filtro === 'aguardando' ? pf.status === filtro : pf.status === 'liberado' && pf.papel === filtro,
+      )
+    : lista;
 
   function filtrar(tipo: Filtro) {
     const novo = filtro === tipo ? null : tipo;
     setFiltro(novo);
-    // A tabela fica abaixo do formulário; sem rolar, o filtro parece não fazer nada.
+    // Em telas pequenas a tabela fica fora da vista; sem rolar, o filtro parece não fazer nada.
     if (novo) setTimeout(() => tabela.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
   }
 
@@ -95,27 +98,16 @@ export function Perfis() {
     return res;
   }
 
-  async function conceder() {
-    const e = email.trim();
-    if (!e) return mostrarAlerta('Informe o usuário ou e-mail.', false);
-    if (senha && senha.length < 8) return mostrarAlerta('A senha deve ter pelo menos 8 caracteres.', false);
-    if (senha !== confirmar) return mostrarAlerta('As senhas não coincidem.', false);
-    const res = await executar(() => escrever('perfilDefinir', { email: e, papel, senha: senha || undefined }));
-    if (!res?.ok) return;
-    setEmail('');
-    setSenha('');
-    setConfirmar('');
-    setRecarga((n) => n + 1);
+  function abrir(pf: Perfil) {
+    setPapel(pf.papel ?? 'consulta');
+    setAberto(pf);
   }
 
-  // O definir faz upsert por e-mail: reenviar o formulário troca o papel do perfil existente.
-  function alterarPapel(pf: Perfil) {
+  async function liberar(e: string) {
+    const res = await executar(() => escrever('perfilDefinir', { email: e, papel }));
+    if (!res) return;
     setAberto(null);
-    setEmail(pf.email);
-    setPapel(pf.papel);
-    setSenha('');
-    setConfirmar('');
-    setTimeout(() => campoEmail.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+    if (res.ok) setRecarga((n) => n + 1);
   }
 
   async function copiar(e: string) {
@@ -128,9 +120,9 @@ export function Perfis() {
   }
 
   async function remover(e: string) {
-    if (!confirm(`Remover o perfil de ${e}? A conta perde o acesso ao sistema.`)) return;
+    if (!confirm(`Remover ${e}? A conta é apagada e a pessoa perde o acesso. Isso não pode ser desfeito.`)) return;
     const res = await executar(() => escrever('perfilRemover', { email: e }));
-    if (!res?.ok) return;
+    if (!res) return;
     setAberto(null);
     setRecarga((n) => n + 1);
   }
@@ -162,55 +154,7 @@ export function Perfis() {
         {card('admin', 'Administradores')}
         {card('bibliotecario', 'Bibliotecários')}
         {card('consulta', 'Consulta')}
-        {card('pendente', 'Convites pendentes', ' usuarios-kpi-muted')}
-      </div>
-
-      <div className="form-card">
-        <h3>Conceder acesso</h3>
-        <div className="form-grid">
-          <div className="form-group">
-            <label htmlFor="perfilEmail">Usuário ou e-mail *</label>
-            <input
-              type="text"
-              id="perfilEmail"
-              ref={campoEmail}
-              autoComplete="off"
-              placeholder="maria ou maria@escola.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            <small>Só o nome já basta: &quot;maria&quot; vira maria@lume.local.</small>
-          </div>
-          <div className="form-group">
-            <label>Papel *</label>
-            <Seletor opcoes={PAPEIS} valor={papel} aoMudar={(v) => setPapel(v as Papel)} rotulo="Papel" />
-            <small>{PAPEL_DESCRICAO[papel]}</small>
-          </div>
-          <div className="form-group">
-            <label htmlFor="perfilSenha">Senha inicial</label>
-            <input
-              type="password"
-              id="perfilSenha"
-              autoComplete="new-password"
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
-            />
-            <small>Mínimo de 8 caracteres. Deixe em branco para mudar só o papel.</small>
-          </div>
-          <div className="form-group">
-            <label htmlFor="perfilConfirmar">Confirmar senha</label>
-            <input
-              type="password"
-              id="perfilConfirmar"
-              autoComplete="new-password"
-              value={confirmar}
-              onChange={(e) => setConfirmar(e.target.value)}
-            />
-          </div>
-        </div>
-        <button className="btn btn-primary" onClick={conceder} disabled={ocupado}>
-          Conceder acesso
-        </button>
+        {card('aguardando', 'Aguardando liberação', ' usuarios-kpi-muted')}
       </div>
 
       <h3>Perfis Cadastrados</h3>
@@ -222,20 +166,21 @@ export function Perfis() {
               <th scope="col">Papel</th>
               <th scope="col">Status</th>
               <th scope="col">Último acesso</th>
+              <th scope="col">Ações</th>
             </tr>
           </thead>
           <tbody>
             {!perfis ? (
-              <LinhasCarregando colunas={4} />
+              <LinhasCarregando colunas={5} />
             ) : erro ? (
               <tr>
-                <td colSpan={4} className="empty-state">
+                <td colSpan={5} className="empty-state">
                   Erro: {erro}
                 </td>
               </tr>
             ) : !visiveis.length ? (
               <tr>
-                <td colSpan={4} className="empty-state">
+                <td colSpan={5} className="empty-state">
                   {lista.length ? 'Nenhum perfil encontrado para este filtro.' : 'Nenhum perfil cadastrado.'}
                 </td>
               </tr>
@@ -245,18 +190,37 @@ export function Perfis() {
                   key={pf.email}
                   className="clickable-row"
                   tabIndex={0}
-                  onClick={() => setAberto(pf)}
-                  onKeyDown={(e) => e.key === 'Enter' && setAberto(pf)}
+                  onClick={() => abrir(pf)}
+                  onKeyDown={(e) => e.key === 'Enter' && abrir(pf)}
                 >
                   <td data-label="Email">{pf.email || '—'}</td>
                   <td data-label="Papel">
                     <BadgePapel papel={pf.papel} />
                   </td>
                   <td data-label="Status">
-                    <BadgeStatus vinculado={!!pf.user_id} />
+                    <BadgeStatus status={pf.status} />
                   </td>
                   <td data-label="Último acesso">
                     {pf.ultimo_acesso ? fmtData(pf.ultimo_acesso) : <span className="text-muted">Nunca acessou</span>}
+                  </td>
+                  <td
+                    className="td-actions"
+                    data-label="Ações"
+                    onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
+                  >
+                    <div className="acoes-perfil">
+                      {pf.status === 'aguardando' && (
+                        <button className="btn btn-primary btn-sm" disabled={ocupado} onClick={() => abrir(pf)}>
+                          Liberar
+                        </button>
+                      )}
+                      {pf.email !== usuarioEmail && (
+                        <button className="btn btn-danger btn-sm" disabled={ocupado} onClick={() => remover(pf.email)}>
+                          Remover
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))
@@ -267,6 +231,19 @@ export function Perfis() {
 
       {aberto && (
         <Modal titulo="Detalhes do Perfil" aoFechar={() => setAberto(null)}>
+          {aberto.status === 'sem_conta' ? (
+            <p>
+              {aberto.email.endsWith('@lume.local')
+                ? 'Esta pessoa ainda não criou a conta. Peça para usar "Criar conta" na tela de login.'
+                : 'Este perfil antigo não tem conta. Remova-o e peça para a pessoa usar "Criar conta" na tela de login.'}
+            </p>
+          ) : (
+            <div className="form-group">
+              <label>Papel de acesso</label>
+              <Seletor opcoes={PAPEIS} valor={papel} aoMudar={(v) => setPapel(v as Papel)} rotulo="Papel de acesso" />
+              <small>{PAPEL_DESCRICAO[papel]}</small>
+            </div>
+          )}
           <div className="detalhe-grid">
             <div className="detalhe-item">
               <span className="detalhe-label">Email</span>
@@ -276,18 +253,12 @@ export function Perfis() {
               <span className="detalhe-label">Papel</span>
               <span className="detalhe-valor">
                 <BadgePapel papel={aberto.papel} />
-                {PAPEL_DESCRICAO[aberto.papel] && (
-                  <>
-                    <br />
-                    <small>{PAPEL_DESCRICAO[aberto.papel]}</small>
-                  </>
-                )}
               </span>
             </div>
             <div className="detalhe-item">
               <span className="detalhe-label">Status</span>
               <span className="detalhe-valor">
-                <BadgeStatus vinculado={!!aberto.user_id} />
+                <BadgeStatus status={aberto.status} />
               </span>
             </div>
             <div className="detalhe-item">
@@ -308,23 +279,16 @@ export function Perfis() {
           <div className="modal-actions">
             {podeEscrever() && (
               <>
-                <button className="btn btn-outline btn-sm" onClick={() => alterarPapel(aberto)}>
-                  {aberto.user_id ? 'Alterar papel' : 'Criar login ou alterar papel'}
-                </button>
+                {aberto.status !== 'sem_conta' && (
+                  <button className="btn btn-primary btn-sm" disabled={ocupado} onClick={() => liberar(aberto.email)}>
+                    {aberto.status === 'liberado' ? 'Salvar papel' : 'Liberar acesso'}
+                  </button>
+                )}
                 <button className="btn btn-outline btn-sm" onClick={() => copiar(aberto.email)}>
                   Copiar e-mail
                 </button>
-                {!aberto.user_id && (
-                  <button
-                    className="btn btn-outline btn-sm"
-                    disabled={ocupado}
-                    onClick={() => executar(() => escrever('perfilReenviarConvite', { email: aberto.email }))}
-                  >
-                    Reenviar convite
-                  </button>
-                )}
                 <button className="btn btn-danger btn-sm" disabled={ocupado} onClick={() => remover(aberto.email)}>
-                  Remover perfil
+                  Remover
                 </button>
               </>
             )}

@@ -1,7 +1,7 @@
 // ============================================================
 //  Lume Literário — API (Supabase Edge Function)
 //  Camada de back-end: o navegador NUNCA fala direto com o banco.
-//  - Valida a sessão do usuário (Supabase Auth) em toda chamada.
+//  - Valida a sessão do usuário (Supabase Auth) em toda chamada (exceto contaCriar).
 //  - Usa a chave de SERVIÇO no servidor (nunca exposta ao cliente).
 //  - Centraliza TODAS as regras de negócio (fonte única).
 //  - RBAC: admin / bibliotecario / consulta (consulta é somente leitura).
@@ -26,7 +26,7 @@ import { acoesLeitores } from './acoes/leitores.ts';
 import { acoesAcervo } from './acoes/acervo.ts';
 import { acoesCirculacao } from './acoes/circulacao.ts';
 import { acoesPainel } from './acoes/painel.ts';
-import { acoesPerfis } from './acoes/perfis.ts';
+import { acoesPerfis, contaCriar } from './acoes/perfis.ts';
 
 const handler = async (req: Request): Promise<Response> => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
@@ -51,6 +51,24 @@ const handler = async (req: Request): Promise<Response> => {
     global: { fetch: fetchComRegistro(registrarErro) },
   });
 
+  try {
+    const body = await req.json();
+    action = body.action;
+    p = body.payload || {};
+  } catch {
+    return reply({ error: { message: 'Requisição inválida.' } }, 400);
+  }
+
+  // Única ação pública: cria a conta, que fica sem acesso até um admin liberar.
+  if (action === 'contaCriar') {
+    try {
+      return await contaCriar(sb, p);
+    } catch (e) {
+      await registrarErro(String((e as Error)?.message || e), {});
+      return reply({ ok: false, message: 'Não foi possível criar a conta. Tente novamente.' }, 500);
+    }
+  }
+
   // ---- Autenticação: exige um usuário logado de verdade ----
   const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   const {
@@ -68,10 +86,7 @@ const handler = async (req: Request): Promise<Response> => {
     return reply({ error: { message: 'Não foi possível verificar seu acesso. Tente novamente.' } }, 503);
   }
   if (!papel)
-    return reply(
-      { ok: false, semPerfil: true, message: 'Sua conta não tem acesso ao sistema. Contate o administrador.' },
-      403,
-    );
+    return reply({ ok: false, semPerfil: true, message: 'Seu acesso ainda não foi liberado pelo administrador.' }, 403);
 
   // ---- Auditoria: registra operações de escrita ----
   const logar = async (acao: string, entidade: string, registro_id: any = null, detalhe: any = null) => {
@@ -89,14 +104,6 @@ const handler = async (req: Request): Promise<Response> => {
       console.error('falha ao gravar auditoria:', acao, auditErr);
     }
   };
-
-  try {
-    const body = await req.json();
-    action = body.action;
-    p = body.payload || {};
-  } catch {
-    return reply({ error: { message: 'Requisição inválida.' } }, 400);
-  }
 
   try {
     // ---- RBAC enforcement: consulta é somente leitura; ações admin exigem admin ----

@@ -126,13 +126,14 @@ export const ACOES_ESCRITA = new Set([
   'reservaAtualizarStatus',
   'multaPagar',
 ]);
-export const ACOES_ADMIN = new Set(['perfisListar', 'perfilDefinir', 'perfilRemover', 'perfilReenviarConvite']);
+export const ACOES_ADMIN = new Set(['perfisListar', 'perfilDefinir', 'perfilRemover']);
 // Auditoria expõe e-mails de equipe e histórico detalhado de alterações —
 // disponível para admin/bibliotecario, oculta para o papel 'consulta'
 // (mesmo espírito de ACOES_ADMIN, mas sem restringir a admin apenas).
 export const ACOES_STAFF_APENAS = new Set(['auditoriaPagina', 'auditoriaUsuarios']);
 
-// Resolve o papel do usuário logado; vincula o bootstrap por e-mail no 1º login.
+// Resolve o papel do usuário logado, só pelo vínculo (user_id) gravado quando o admin libera o acesso.
+// Nunca por e-mail: qualquer pessoa pode criar conta, e bastaria escolher o nome de um perfil sem conta.
 // Quem não tem perfil cadastrado por um admin em app_perfil NÃO recebe papel
 // nenhum (retorna null → 403). Antes, qualquer conta nova era auto-provisionada
 // como 'consulta' — com o cadastro público do Supabase Auth aberto, isso dava
@@ -141,21 +142,7 @@ export const ACOES_STAFF_APENAS = new Set(['auditoriaPagina', 'auditoriaUsuarios
 export async function papelDoUsuario(sb: any, user: any): Promise<string | null> {
   const porId = await sb.from('app_perfil').select('papel').eq('user_id', user.id).maybeSingle();
   if (porId.error) throw porId.error; // falha do banco não é o mesmo que "sem perfil"
-  if (porId.data?.papel) return porId.data.papel;
-  if (user.email) {
-    const porEmail = await sb
-      .from('app_perfil')
-      .select('id,papel')
-      .eq('email', user.email)
-      .is('user_id', null)
-      .maybeSingle();
-    if (porEmail.error) throw porEmail.error;
-    if (porEmail.data) {
-      await sb.from('app_perfil').update({ user_id: user.id }).eq('id', porEmail.data.id);
-      return porEmail.data.papel;
-    }
-  }
-  return null;
+  return porId.data?.papel ?? null;
 }
 
 // Cópia da Edge Function (Deno; import relativo para fora de

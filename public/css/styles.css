@@ -956,6 +956,14 @@ tbody tr:hover {
 .td-actions .btn + .btn {
   margin-left: 8px;
 }
+.acoes-perfil {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.td-actions .acoes-perfil .btn + .btn {
+  margin-left: 0;
+}
 .sr-only {
   position: absolute;
   width: 1px;
@@ -1214,6 +1222,11 @@ tbody tr:hover {
   color: var(--primary);
 }
 
+.login-forgot.login-alternar {
+  align-self: center;
+  margin: 18px 0 0;
+}
+
 .login-btn-primary {
   display: flex;
   align-items: center;
@@ -1246,7 +1259,8 @@ tbody tr:hover {
   width: 20px;
   height: 20px;
 }
-#loginAlert {
+#loginAlert,
+#contaAlert {
   margin-bottom: 8px;
 }
 

@@ -101,6 +101,7 @@ Banco de dados (PostgreSQL no Supabase)      ← RLS, views, funções, triggers
    supabase functions deploy api --no-verify-jwt
    ```
 4. **Usuário:** crie um usuário em _Authentication → Users_ (ex.: `adminlume@lume.local`).
+   Depois vincule essa conta como admin com o SQL de "Bootstrap do 1º admin", em [`OPERATIONS.md`](OPERATIONS.md).
    No login, basta digitar o nome de usuário (o domínio é completado automaticamente).
 5. **Front-end:** em `public/js/config.js`, ajuste `SUPA_URL` e `SUPA_KEY` (a chave **anônima** do projeto).
 6. **Rode o front**:
@@ -115,8 +116,8 @@ Banco de dados (PostgreSQL no Supabase)      ← RLS, views, funções, triggers
 - **Sem acesso direto ao banco:** os papéis `anon` e `authenticated` não têm privilégio algum
   nas tabelas/views (`/rest/v1` não devolve dados). Tudo passa pela Edge Function; o RLS fica
   ligado como segunda camada.
-- **Cadastro público desligado:** contas da equipe são criadas pelo admin. Uma conta sem perfil
-  em `app_perfil` é recusada pela API (403) — não existe mais auto-cadastro como `consulta`.
+- **Cadastro com liberação:** qualquer pessoa cria usuário e senha na tela de login, mas a API recusa
+  a conta (403) até um admin escolher o papel e liberar o acesso.
 - **Chave de serviço** vive apenas no servidor (Edge Function), nunca no navegador. A chave
   `anon` no front é pública por design.
 - **Auditoria:** toda operação de escrita é registrada em `log_auditoria`.

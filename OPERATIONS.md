@@ -35,12 +35,15 @@ Papéis: **admin**, **bibliotecario**, **leitor**.
 
 A fonte de verdade é a tabela `app_perfil` e o enforcement vive na Edge Function `api`.
 
-**Bootstrap do 1º admin:** a migration semeia `adminlume@lume.local` como `admin` (vincula o `user_id` no primeiro login). Se o seu admin tiver outro e‑mail, ajuste:
+**Bootstrap do 1º admin:** a migration semeia `adminlume@lume.local` como `admin`, mas sem vínculo com uma conta. Crie a conta em _Authentication → Users_ e vincule por SQL (ajuste o e‑mail se for outro):
 
 ```sql
-insert into app_perfil (email, papel) values ('SEU-ADMIN@dominio', 'admin')
-on conflict (email) do update set papel = 'admin';
+insert into app_perfil (email, papel, user_id)
+select email, 'admin', id from auth.users where email = 'adminlume@lume.local'
+on conflict (email) do update set papel = 'admin', user_id = excluded.user_id;
 ```
+
+**Novo usuário:** a pessoa usa _Criar conta_ na tela de login; um admin escolhe o papel e libera em _Perfis e Permissões_. Senha esquecida: o admin remove a conta e a pessoa cria de novo.
 
 **Definir papel de alguém** (apenas admin), via API (`perfilDefinir`) ou SQL:
 

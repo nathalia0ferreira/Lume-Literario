@@ -2,6 +2,59 @@
 import type { Contexto } from '../comum.ts';
 import { mensagemSegura, PAPEIS, q, reply } from '../comum.ts';
 
+// shortcut: lê até 1000 contas de uma vez; paginar se a equipe passar disso.
+async function listarContas(sb: Contexto['sb']) {
+  const { data, error } = await sb.auth.admin.listUsers({ perPage: 1000 });
+  if (error) throw error;
+  return data.users;
+}
+
+// shortcut: limite global e aproximado, que um abuso pode esgotar; pôr limite por IP ou captcha ao hospedar o site.
+const MAX_AGUARDANDO = 20;
+
+// Única ação sem login: a pessoa cria usuário e senha, mas a conta nasce sem acesso.
+// Quem libera é o administrador, em perfilDefinir.
+export async function contaCriar(sb: Contexto['sb'], p: any): Promise<Response> {
+  const usuario = String(p.usuario ?? '')
+    .trim()
+    .toLowerCase();
+  const senha = String(p.senha ?? '');
+  if (usuario.length < 3 || usuario.length > 30 || !/^[a-z0-9]+([._-][a-z0-9]+)*$/.test(usuario))
+    return reply({
+      ok: false,
+      message: 'O usuário deve ter de 3 a 30 caracteres: letras sem acento, números, ponto, hífen ou sublinhado.',
+    });
+  // O Auth usa bcrypt, que ignora o que passa de 72 bytes.
+  if (senha.length < 8 || new TextEncoder().encode(senha).length > 72)
+    return reply({ ok: false, message: 'A senha deve ter de 8 a 72 caracteres.' });
+
+  // A ação é pública: o limite impede que alguém encha o sistema de contas.
+  const { data: liberados, error: el } = await sb.from('app_perfil').select('user_id').not('user_id', 'is', null);
+  if (el) return reply({ ok: false, message: 'Não foi possível criar a conta. Tente novamente.' });
+  const ids = new Set(liberados.map((l: any) => l.user_id));
+  if ((await listarContas(sb)).filter((c) => !ids.has(c.id)).length >= MAX_AGUARDANDO)
+    return reply({ ok: false, message: 'Há muitos pedidos aguardando. Fale com o administrador.' });
+
+  // Mesmo domínio que a tela de login completa (AUTH_DOMINIO em public/js/auth.js).
+  const email = usuario + '@lume.local';
+  const { error } = await sb.auth.admin.createUser({ email, password: senha, email_confirm: true });
+  if (error) {
+    const motivos: Record<string, string> = {
+      email_exists: 'Este usuário já existe. Escolha outro.',
+      weak_password: 'Senha fraca. Use uma senha mais longa, com letras, números e símbolos.',
+    };
+    return reply({
+      ok: false,
+      message: motivos[error.code ?? ''] ?? 'Não foi possível criar a conta. Tente novamente.',
+    });
+  }
+  const { error: ea } = await sb
+    .from('log_auditoria')
+    .insert({ usuario_email: email, acao: 'conta.criar', entidade: 'app_perfil', detalhe: { email } });
+  if (ea) console.error('falha ao gravar auditoria: conta.criar', ea.message);
+  return reply({ ok: true, message: 'Conta criada. Aguarde o administrador liberar seu acesso.' });
+}
+
 // Devolve a resposta da ação, ou null se a ação não pertence a esta área.
 export async function acoesPerfis(ctx: Contexto): Promise<Response | null> {
   const { sb, user, papel, action, p, logar } = ctx;
@@ -36,91 +89,53 @@ export async function acoesPerfis(ctx: Contexto): Promise<Response | null> {
         if (em && !(em in criadoPorPorEmail)) criadoPorPorEmail[em] = l.usuario_email ?? null;
       }
 
-      // "Último acesso": vem de auth.users (last_sign_in_at), não de
-      // app_perfil — só a Admin API expõe isso, e só a chave de serviço
-      // (já usada nesta função) tem permissão para chamá-la. Falha de
-      // forma silenciosa (perfis sem essa info, não a listagem inteira)
-      // caso a chamada admin não esteja disponível no ambiente.
-      let ultimoAcessoPorUserId: Record<string, string | null> = {};
-      try {
-        const { data: usersPage } = await sb.auth.admin.listUsers({ perPage: 1000 });
-        for (const u of usersPage?.users || []) ultimoAcessoPorUserId[u.id] = u.last_sign_in_at ?? null;
-      } catch (_) {
-        /* segue sem "último acesso" se a Admin API falhar */
-      }
-
-      const out = (perfis || []).map((pf: any) => ({
-        ...pf,
-        criado_por: criadoPorPorEmail[pf.email] ?? null,
-        ultimo_acesso: pf.user_id ? (ultimoAcessoPorUserId[pf.user_id] ?? null) : null,
-      }));
+      // Só há acesso quando o perfil aponta para a conta (user_id). Conta sem esse vínculo aguarda liberação.
+      const contas = await listarContas(sb);
+      const linha = (pf: any, conta: any) => ({
+        email: pf?.email ?? conta.email,
+        papel: pf?.papel ?? null,
+        status: !conta ? 'sem_conta' : pf?.user_id === conta.id ? 'liberado' : 'aguardando',
+        created_at: pf?.created_at ?? conta?.created_at ?? null,
+        criado_por: criadoPorPorEmail[pf?.email] ?? null,
+        // O Auth também conta a tentativa de quem ainda não foi liberado.
+        ultimo_acesso: pf?.user_id && pf.user_id === conta?.id ? (conta.last_sign_in_at ?? null) : null,
+      });
+      const comPerfil = new Set((perfis || []).map((pf: any) => pf.email));
+      const out = [
+        ...contas.filter((c) => !comPerfil.has(c.email)).map((c) => linha(null, c)),
+        ...(perfis || []).map((pf: any) =>
+          linha(
+            pf,
+            contas.find((c) => c.email === pf.email),
+          ),
+        ),
+      ];
       return reply({ data: out, error: null });
     }
     case 'perfilDefinir': {
       const { papel: novo } = p;
-      const senha = String(p.senha ?? '');
-      // O Auth guarda o e-mail em minúsculas; com maiúsculas o perfil nunca seria vinculado à conta.
-      let email = String(p.email ?? '')
-        .trim()
-        .toLowerCase();
-      // Mesmo domínio que a tela de login completa (AUTH_DOMINIO em public/js/auth.js).
-      if (email && !email.includes('@')) email += '@lume.local';
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !PAPEIS.includes(novo))
-        return reply({
-          ok: false,
-          message: 'Informe um usuário ou e-mail e um papel válido (admin/bibliotecario/consulta).',
-        });
-      // O Auth usa bcrypt, que ignora o que passa de 72 bytes.
-      if (senha && (senha.length < 8 || new TextEncoder().encode(senha).length > 72))
-        return reply({ ok: false, message: 'A senha deve ter de 8 a 72 caracteres.' });
+      const email = String(p.email ?? '');
+      if (!email || !PAPEIS.includes(novo))
+        return reply({ ok: false, message: 'Informe o usuário e um papel válido (admin/bibliotecario/consulta).' });
       if (novo !== 'admin') {
         const { count: outrosAdmins, error: ec } = await sb
           .from('app_perfil')
           .select('id', { count: 'exact', head: true })
           .eq('papel', 'admin')
+          .not('user_id', 'is', null)
           .neq('email', email);
         if (ec) return reply({ ok: false, message: 'Erro ao verificar administradores: ' + mensagemSegura(ec) });
         if (!outrosAdmins)
           return reply({ ok: false, message: 'Não é possível alterar: é o único administrador do sistema.' });
       }
-      const { data: atual, error: ea } = await sb.from('app_perfil').select('user_id').eq('email', email).maybeSingle();
-      if (ea) return reply({ ok: false, message: 'Erro ao verificar perfil: ' + mensagemSegura(ea) });
-      let contaId: string | null = null;
-      if (senha) {
-        if (atual?.user_id)
-          return reply({
-            ok: false,
-            message: 'Este usuário já tem login. Para mudar só o papel, deixe a senha em branco.',
-          });
-        const { data: conta, error: eu } = await sb.auth.admin.createUser({
-          email,
-          password: senha,
-          email_confirm: true,
-        });
-        if (eu) {
-          const motivos: Record<string, string> = {
-            email_exists: 'Já existe uma conta com este login. Conceda o acesso com a senha em branco.',
-            weak_password: 'Senha fraca. Use uma senha mais longa, com letras, números e símbolos.',
-          };
-          return reply({
-            ok: false,
-            message: motivos[eu.code ?? ''] ?? 'Não foi possível criar o login. Tente novamente.',
-          });
-        }
-        contaId = conta.user.id;
-      }
+      const conta = (await listarContas(sb)).find((c) => c.email === email);
+      if (!conta) return reply({ ok: false, message: 'Esta pessoa ainda não criou a conta na tela de login.' });
       const { error } = await sb
         .from('app_perfil')
-        .upsert({ email, papel: novo, ...(contaId && { user_id: contaId }) }, { onConflict: 'email' });
-      if (error) {
-        // Sem desfazer, a conta ficaria sem perfil e uma nova tentativa diria que o login já existe.
-        if (contaId) await sb.auth.admin.deleteUser(contaId);
-        return reply({ ok: false, message: mensagemSegura(error) });
-      }
-      await logar('perfil.definir', 'app_perfil', null, { email, papel: novo, ...(contaId && { login_criado: true }) });
-      if (contaId) return reply({ ok: true, message: `Login de ${email} criado com o papel ${novo}.` });
-      const falta = atual?.user_id ? '' : ' Se a pessoa ainda não tem login, informe uma senha para criar.';
-      return reply({ ok: true, message: `Papel de ${email} definido como ${novo}.${falta}` });
+        .upsert({ email, papel: novo, user_id: conta.id }, { onConflict: 'email' });
+      if (error) return reply({ ok: false, message: mensagemSegura(error) });
+      await logar('perfil.definir', 'app_perfil', null, { email, papel: novo });
+      return reply({ ok: true, message: `Acesso de ${email} liberado como ${novo}.` });
     }
     // Novo em 18/07/2026 (feedback de design, "outra melhoria" — menu de
     // ações do perfil). Guarda-corpos: não permite remover a própria
@@ -137,8 +152,9 @@ export async function acoesPerfis(ctx: Contexto): Promise<Response | null> {
         .eq('email', email)
         .maybeSingle();
       if (eb) return reply({ ok: false, message: 'Erro ao verificar perfil: ' + mensagemSegura(eb) });
-      if (!alvo) return reply({ ok: false, message: 'Perfil não encontrado.' });
-      if (alvo.papel === 'admin') {
+      const conta = (await listarContas(sb)).find((c) => c.email === email);
+      if (!alvo && !conta) return reply({ ok: false, message: 'Perfil não encontrado.' });
+      if (alvo?.papel === 'admin') {
         const { count: totalAdmins, error: ec } = await sb
           .from('app_perfil')
           .select('id', { count: 'exact', head: true })
@@ -149,37 +165,15 @@ export async function acoesPerfis(ctx: Contexto): Promise<Response | null> {
       }
       const { error } = await sb.from('app_perfil').delete().eq('email', email);
       if (error) return reply({ ok: false, message: 'Erro ao remover perfil: ' + mensagemSegura(error) });
-      await logar('perfil.remover', 'app_perfil', null, { email, papel: alvo.papel });
-      return reply({ ok: true, message: `Perfil de ${email} removido.` });
-    }
-    // Reenvia o convite de acesso (magic link) via Admin API — só faz
-    // sentido para perfis ainda pendentes (user_id nulo). Depende de SMTP
-    // configurado no projeto Supabase; se não estiver, retorna erro
-    // amigável em vez de estourar 500.
-    case 'perfilReenviarConvite': {
-      const { email } = p;
-      if (!email) return reply({ ok: false, message: 'E-mail não informado.' });
-      const { data: alvo, error: eb } = await sb.from('app_perfil').select('user_id').eq('email', email).maybeSingle();
-      if (eb) return reply({ ok: false, message: 'Erro ao verificar perfil: ' + mensagemSegura(eb) });
-      if (!alvo) return reply({ ok: false, message: 'Perfil não encontrado.' });
-      if (alvo.user_id)
-        return reply({
-          ok: false,
-          message: 'Este perfil já está vinculado a uma conta — não é um convite pendente.',
-        });
-      try {
-        const { error } = await sb.auth.admin.inviteUserByEmail(email);
-        if (error) return reply({ ok: false, message: 'Erro ao reenviar convite: ' + mensagemSegura(error) });
-      } catch (e) {
-        return reply({
-          ok: false,
-          message: 'Não foi possível reenviar o convite. Verifique se o envio de e-mail está configurado no projeto.',
-        });
+      // O perfil sai primeiro: mesmo se apagar a conta falhar, o acesso já foi cortado.
+      if (conta) {
+        const { error: ec } = await sb.auth.admin.deleteUser(conta.id);
+        if (ec)
+          return reply({ ok: false, message: 'O acesso foi cortado, mas a conta não foi apagada. Tente de novo.' });
       }
-      await logar('perfil.reenviar_convite', 'app_perfil', null, { email });
-      return reply({ ok: true, message: `Convite reenviado para ${email}.` });
+      await logar('perfil.remover', 'app_perfil', null, { email, papel: alvo?.papel ?? null });
+      return reply({ ok: true, message: `${email} removido.` });
     }
-
     // Dados do próprio usuário logado (acessível a qualquer papel)
     case 'meusDados': {
       const { data, error } = await sb
