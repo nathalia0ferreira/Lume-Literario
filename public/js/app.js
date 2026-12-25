@@ -21,11 +21,13 @@ document.addEventListener('click', (e) => {
   }
 });
 
-// Inicializa a aplicação após autenticação confirmada
-async function iniciarApp() {
+function mostrarApp() {
   document.getElementById('loginOverlay').classList.remove('active');
   document.getElementById('appRoot').style.display = '';
+}
 
+// Inicializa a aplicação após autenticação confirmada
+async function iniciarApp() {
   // Pega o usuário atual do Supabase Auth
   try {
     const user = await AuthService.usuarioAtual();
@@ -64,6 +66,8 @@ async function iniciarApp() {
     console.error('Não foi possível carregar o papel do usuário.', err);
     papelAtual = 'consulta';
   }
+  // Só agora: quem ainda não foi liberado continua no login, sem ver o sistema abrir e fechar.
+  mostrarApp();
   document.body.classList.toggle('somente-leitura', papelAtual === 'consulta');
 
   // Atualiza a exibição do papel no header
@@ -108,13 +112,14 @@ async function login() {
     document.getElementById('loginUser').value.trim(),
     document.getElementById('loginPass').value,
   );
-  btn.disabled = false;
   if (!res.ok) {
+    btn.disabled = false;
     showAlert('loginAlert', res.message, 'error');
     return;
   }
   document.getElementById('loginPass').value = '';
   await iniciarApp();
+  btn.disabled = false;
 }
 async function logout() {
   await AuthService.sair();
@@ -176,6 +181,8 @@ window.onload = async function () {
     console.warn('Não foi possível verificar a sessão; exibindo o login.', err);
   }
   if (sess) {
+    // Quem já tem sessão vê a estrutura na hora, em vez de uma página em branco.
+    mostrarApp();
     await iniciarApp();
   } else {
     document.getElementById('loginOverlay').classList.add('active');

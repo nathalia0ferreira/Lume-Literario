@@ -747,7 +747,8 @@ small {
   align-items: center;
   gap: 6px;
 }
-.btn:disabled {
+.btn:disabled,
+.login-btn-primary:disabled {
   opacity: 0.5;
   cursor: not-allowed;
   transform: none !important;
