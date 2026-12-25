@@ -255,6 +255,13 @@ export async function acoesCirculacao(ctx: Contexto): Promise<Response | null> {
     case 'reservaCriar': {
       const { usuario_id, livro_id } = p;
       if (!usuario_id || !livro_id) return reply({ ok: false, message: 'Selecione leitor e livro.' });
+      const { data: leitor, error: eu } = await sb
+        .from('usuario')
+        .select('ativo')
+        .eq('usuario_id', usuario_id)
+        .maybeSingle();
+      if (eu) return reply({ ok: false, message: 'Erro ao verificar leitor: ' + mensagemSegura(eu) });
+      if (!leitor?.ativo) return reply({ ok: false, message: 'Leitor inativo ou não encontrado.' });
       const { count, error: ce } = await sb
         .from('exemplar')
         .select('exemplar_id', { count: 'exact', head: true })

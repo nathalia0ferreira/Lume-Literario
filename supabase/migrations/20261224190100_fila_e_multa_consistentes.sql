@@ -71,7 +71,8 @@ BEGIN
 
   SELECT reserva_id INTO v_reserva_id
   FROM reserva WHERE livro_id = v_livro_id AND status = 'Ativa'
-  ORDER BY data_reserva, created_at, reserva_id LIMIT 1;
+  ORDER BY data_reserva, created_at, reserva_id LIMIT 1
+  FOR UPDATE SKIP LOCKED; -- duas devoluções ao mesmo tempo atendem reservas diferentes
 
   IF FOUND THEN
     UPDATE reserva SET status = 'Atendida' WHERE reserva_id = v_reserva_id;
