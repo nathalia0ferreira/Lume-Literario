@@ -24,9 +24,9 @@ export const reply = (body: unknown, status = 200) =>
 // Erros do Postgres/PostgREST revelam tabelas, colunas e constraints: só as mensagens de regra de
 // negócio (RAISE EXCEPTION, SQLSTATE P0001) chegam ao usuário.
 // O detalhe técnico vai para o log_erro (ver erros.mjs). Erros do Auth já são pensados para o usuário.
-export const mensagemSegura = (error: { message: string; code?: string; __isAuthError?: boolean }) => {
+export const mensagemSegura = (error: { message: string; code?: string }) => {
   const code = error.code ?? '';
-  if (error.__isAuthError || code === 'P0001') return error.message;
+  if ('__isAuthError' in error || code === 'P0001') return error.message;
   if (code === '23505') return 'Já existe um registro com esses dados.';
   if (code === '23503') return 'Operação não permitida: o registro está vinculado a outros dados.';
   return 'Erro interno ao acessar o banco. Tente novamente.';
