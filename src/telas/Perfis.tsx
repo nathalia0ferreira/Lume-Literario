@@ -59,11 +59,10 @@ export function Perfis() {
 
   useEffect(() => {
     let atual = true;
-    apiQuery<(Perfil & { user_id?: string | null })[]>('perfisListar').then(({ data, error }) => {
+    apiQuery<Perfil[]>('perfisListar').then(({ data, error }) => {
       if (!atual) return;
       setErro(error?.message ?? '');
-      // shortcut: API anterior não envia status e a tela quebraria; remover quando a nova API estiver no ar.
-      setPerfis((data ?? []).map((pf) => ({ ...pf, status: pf.status ?? (pf.user_id ? 'liberado' : 'sem_conta') })));
+      setPerfis(data ?? []);
     });
     return () => {
       atual = false;
@@ -148,7 +147,7 @@ export function Perfis() {
           <h2>Perfis e Permissões</h2>
         </div>
       </div>
-      {alerta}
+      {!aberto && alerta}
 
       <div className="usuarios-kpis">
         {card('admin', 'Administradores')}
@@ -193,7 +192,10 @@ export function Perfis() {
                   onClick={() => abrir(pf)}
                   onKeyDown={(e) => e.key === 'Enter' && abrir(pf)}
                 >
-                  <td data-label="Email">{pf.email || '—'}</td>
+                  <td data-label="Email">
+                    {pf.email.split('@')[0]}
+                    <wbr />@{pf.email.split('@')[1]}
+                  </td>
                   <td data-label="Papel">
                     <BadgePapel papel={pf.papel} />
                   </td>
@@ -231,6 +233,7 @@ export function Perfis() {
 
       {aberto && (
         <Modal titulo="Detalhes do Perfil" aoFechar={() => setAberto(null)}>
+          {alerta}
           {aberto.status === 'sem_conta' ? (
             <p>
               {aberto.email.endsWith('@lume.local')
