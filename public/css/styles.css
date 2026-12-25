@@ -3686,14 +3686,14 @@ header {
   padding: 14px 22px;
   font-size: 16px;
 }
-/* Cards alternam vermelho com arco e creme, como no mockup */
+/* Cards alternam vinho e creme */
 .stat-card,
 .stat-card.green,
 .stat-card.gold,
 .stat-card.teal,
 .stat-card.slate,
 .stat-card.amber {
-  background: var(--primary-dark) url('../assets/card-vermelho.webp') right center / cover no-repeat;
+  background: var(--primary);
   border: 1px solid var(--gold);
   box-shadow: 0 6px 18px rgba(90, 0, 1, 0.18);
 }
@@ -3870,11 +3870,6 @@ header h1 span {
 #atrasos-painel {
   scroll-margin-top: calc(var(--header-h) + 16px);
 }
-/* A imagem do card vem vermelho vivo: mistura com o bordô para seguir a paleta */
-.stats > .stat-card:nth-child(odd) {
-  background-color: var(--primary);
-  background-blend-mode: luminosity;
-}
 .overdue-link {
   display: grid;
   place-items: center;
@@ -3906,14 +3901,12 @@ header h1 span {
     display: none;
   }
   .stats > .stat-card:nth-child(n) {
-    background-color: var(--surface);
-    background-image: none;
+    background: var(--surface);
     color: var(--primary);
   }
   .stats > .stat-card:nth-child(4n + 1),
   .stats > .stat-card:nth-child(4n) {
-    background: var(--primary) url('../assets/card-vermelho.webp') right center / cover no-repeat;
-    background-blend-mode: luminosity;
+    background: var(--primary);
     color: var(--bg);
   }
   .stats > .stat-card:nth-child(n) .kpi-value {
