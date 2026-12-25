@@ -133,6 +133,8 @@ export function Reservas({ leitor, livroId }: ReservasProps) {
   }
 
   const mudarStatus = (r: Reserva, status: Status) => {
+    const quem = r.usuario_nome || 'este leitor';
+    if (status === 'Cancelada' && !confirm(`Cancelar a reserva de ${quem}? A posição na fila será perdida.`)) return;
     setAberta(null);
     executar('reservaAtualizarStatus', { id: r.reserva_id, status });
   };

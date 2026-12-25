@@ -828,6 +828,13 @@ tbody tr:last-child td {
 tbody tr:hover {
   background: rgba(212, 191, 130, 0.1);
 }
+/* Tela média com menu aberto: sem isto a coluna Ações de Multas fica cortada. */
+@media (min-width: 601px) and (max-width: 1100px) {
+  th,
+  td {
+    padding-inline: 10px;
+  }
+}
 
 /* ===== BADGES ===== */
 .badge {
@@ -945,6 +952,9 @@ tbody tr:hover {
    por conta própria, então a <td> não precisa ser flex. */
 .td-actions {
   white-space: nowrap;
+}
+.td-actions .btn + .btn {
+  margin-left: 8px;
 }
 .sr-only {
   position: absolute;
@@ -1386,11 +1396,6 @@ tbody tr:hover {
     padding: 28px 20px;
   }
 
-  /* KPIs de usuários: 2 colunas em vez de 3 */
-  .usuarios-kpis {
-    grid-template-columns: 1fr 1fr;
-  }
-
   /* Filtros quebram para nova linha */
   .filter-group {
     width: 100%;
@@ -1496,9 +1501,6 @@ tbody tr:hover {
 
 /* ===== TELAS MUITO PEQUENAS (≤ 400px) ===== */
 @media (max-width: 400px) {
-  .usuarios-kpis {
-    grid-template-columns: 1fr;
-  }
   .stats {
     grid-template-columns: 1fr;
   }
@@ -1687,6 +1689,12 @@ tbody tr:hover {
   grid-template-columns: repeat(3, 1fr);
   gap: 14px;
   margin-bottom: 22px;
+}
+/* Fica depois da regra base, senão ela vence e os cartões estouram a tela do celular. */
+@media (max-width: 600px) {
+  .usuarios-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .usuarios-kpi-card {
   background: var(--surface);

@@ -13,6 +13,7 @@ function showSection(id, btn, dados) {
     btn.classList.add('active');
     btn.setAttribute('aria-current', 'page');
   }
+  window.scrollTo(0, 0);
   // Fecha sidebar no mobile após navegar
   if (window.innerWidth <= 900) {
     document.getElementById('sidebar').classList.add('collapsed');
