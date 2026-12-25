@@ -58,12 +58,21 @@ export async function acoesPerfis(ctx: Contexto): Promise<Response | null> {
     }
     case 'perfilDefinir': {
       const { papel: novo } = p;
+      const senha = String(p.senha ?? '');
       // O Auth guarda o e-mail em minúsculas; com maiúsculas o perfil nunca seria vinculado à conta.
-      const email = String(p.email ?? '')
+      let email = String(p.email ?? '')
         .trim()
         .toLowerCase();
-      if (!email || !PAPEIS.includes(novo))
-        return reply({ ok: false, message: 'Informe um e-mail e um papel válido (admin/bibliotecario/consulta).' });
+      // Mesmo domínio que a tela de login completa (AUTH_DOMINIO em public/js/auth.js).
+      if (email && !email.includes('@')) email += '@lume.local';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !PAPEIS.includes(novo))
+        return reply({
+          ok: false,
+          message: 'Informe um usuário ou e-mail e um papel válido (admin/bibliotecario/consulta).',
+        });
+      // O Auth usa bcrypt, que ignora o que passa de 72 bytes.
+      if (senha && (senha.length < 8 || new TextEncoder().encode(senha).length > 72))
+        return reply({ ok: false, message: 'A senha deve ter de 8 a 72 caracteres.' });
       if (novo !== 'admin') {
         const { count: outrosAdmins, error: ec } = await sb
           .from('app_perfil')
@@ -74,10 +83,44 @@ export async function acoesPerfis(ctx: Contexto): Promise<Response | null> {
         if (!outrosAdmins)
           return reply({ ok: false, message: 'Não é possível alterar: é o único administrador do sistema.' });
       }
-      const { error } = await sb.from('app_perfil').upsert({ email, papel: novo }, { onConflict: 'email' });
-      if (error) return reply({ ok: false, message: mensagemSegura(error) });
-      await logar('perfil.definir', 'app_perfil', null, { email, papel: novo });
-      return reply({ ok: true, message: `Papel de ${email} definido como ${novo}.` });
+      const { data: atual, error: ea } = await sb.from('app_perfil').select('user_id').eq('email', email).maybeSingle();
+      if (ea) return reply({ ok: false, message: 'Erro ao verificar perfil: ' + mensagemSegura(ea) });
+      let contaId: string | null = null;
+      if (senha) {
+        if (atual?.user_id)
+          return reply({
+            ok: false,
+            message: 'Este usuário já tem login. Para mudar só o papel, deixe a senha em branco.',
+          });
+        const { data: conta, error: eu } = await sb.auth.admin.createUser({
+          email,
+          password: senha,
+          email_confirm: true,
+        });
+        if (eu) {
+          const motivos: Record<string, string> = {
+            email_exists: 'Já existe uma conta com este login. Conceda o acesso com a senha em branco.',
+            weak_password: 'Senha fraca. Use uma senha mais longa, com letras, números e símbolos.',
+          };
+          return reply({
+            ok: false,
+            message: motivos[eu.code ?? ''] ?? 'Não foi possível criar o login. Tente novamente.',
+          });
+        }
+        contaId = conta.user.id;
+      }
+      const { error } = await sb
+        .from('app_perfil')
+        .upsert({ email, papel: novo, ...(contaId && { user_id: contaId }) }, { onConflict: 'email' });
+      if (error) {
+        // Sem desfazer, a conta ficaria sem perfil e uma nova tentativa diria que o login já existe.
+        if (contaId) await sb.auth.admin.deleteUser(contaId);
+        return reply({ ok: false, message: mensagemSegura(error) });
+      }
+      await logar('perfil.definir', 'app_perfil', null, { email, papel: novo, ...(contaId && { login_criado: true }) });
+      if (contaId) return reply({ ok: true, message: `Login de ${email} criado com o papel ${novo}.` });
+      const falta = atual?.user_id ? '' : ' Se a pessoa ainda não tem login, informe uma senha para criar.';
+      return reply({ ok: true, message: `Papel de ${email} definido como ${novo}.${falta}` });
     }
     // Novo em 18/07/2026 (feedback de design, "outra melhoria" — menu de
     // ações do perfil). Guarda-corpos: não permite remover a própria

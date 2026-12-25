@@ -51,6 +51,8 @@ export function Perfis() {
   const [filtro, setFiltro] = useState<Filtro>(null);
   const [email, setEmail] = useState('');
   const [papel, setPapel] = useState<Papel>('consulta');
+  const [senha, setSenha] = useState('');
+  const [confirmar, setConfirmar] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [aberto, setAberto] = useState<Perfil | null>(null);
   const [alerta, mostrarAlerta] = useAlerta();
@@ -95,10 +97,14 @@ export function Perfis() {
 
   async function conceder() {
     const e = email.trim();
-    if (!e) return mostrarAlerta('Informe o e-mail do usuário.', false);
-    const res = await executar(() => escrever('perfilDefinir', { email: e, papel }));
+    if (!e) return mostrarAlerta('Informe o usuário ou e-mail.', false);
+    if (senha && senha.length < 8) return mostrarAlerta('A senha deve ter pelo menos 8 caracteres.', false);
+    if (senha !== confirmar) return mostrarAlerta('As senhas não coincidem.', false);
+    const res = await executar(() => escrever('perfilDefinir', { email: e, papel, senha: senha || undefined }));
     if (!res?.ok) return;
     setEmail('');
+    setSenha('');
+    setConfirmar('');
     setRecarga((n) => n + 1);
   }
 
@@ -107,6 +113,8 @@ export function Perfis() {
     setAberto(null);
     setEmail(pf.email);
     setPapel(pf.papel);
+    setSenha('');
+    setConfirmar('');
     setTimeout(() => campoEmail.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
   }
 
@@ -161,22 +169,43 @@ export function Perfis() {
         <h3>Conceder acesso</h3>
         <div className="form-grid">
           <div className="form-group">
-            <label htmlFor="perfilEmail">E-mail do usuário *</label>
+            <label htmlFor="perfilEmail">Usuário ou e-mail *</label>
             <input
-              type="email"
+              type="text"
               id="perfilEmail"
               ref={campoEmail}
               autoComplete="off"
-              placeholder="pessoa@lume.local"
+              placeholder="maria ou maria@escola.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
-            <small>Se ainda não existir perfil, ele é criado; o vínculo é feito no próximo login.</small>
+            <small>Só o nome já basta: &quot;maria&quot; vira maria@lume.local.</small>
           </div>
           <div className="form-group">
             <label>Papel *</label>
             <Seletor opcoes={PAPEIS} valor={papel} aoMudar={(v) => setPapel(v as Papel)} rotulo="Papel" />
             <small>{PAPEL_DESCRICAO[papel]}</small>
+          </div>
+          <div className="form-group">
+            <label htmlFor="perfilSenha">Senha inicial</label>
+            <input
+              type="password"
+              id="perfilSenha"
+              autoComplete="new-password"
+              value={senha}
+              onChange={(e) => setSenha(e.target.value)}
+            />
+            <small>Mínimo de 8 caracteres. Deixe em branco para mudar só o papel.</small>
+          </div>
+          <div className="form-group">
+            <label htmlFor="perfilConfirmar">Confirmar senha</label>
+            <input
+              type="password"
+              id="perfilConfirmar"
+              autoComplete="new-password"
+              value={confirmar}
+              onChange={(e) => setConfirmar(e.target.value)}
+            />
           </div>
         </div>
         <button className="btn btn-primary" onClick={conceder} disabled={ocupado}>
@@ -280,7 +309,7 @@ export function Perfis() {
             {podeEscrever() && (
               <>
                 <button className="btn btn-outline btn-sm" onClick={() => alterarPapel(aberto)}>
-                  Alterar papel
+                  {aberto.user_id ? 'Alterar papel' : 'Criar login ou alterar papel'}
                 </button>
                 <button className="btn btn-outline btn-sm" onClick={() => copiar(aberto.email)}>
                   Copiar e-mail
