@@ -57,9 +57,23 @@ export async function acoesPerfis(ctx: Contexto): Promise<Response | null> {
       return reply({ data: out, error: null });
     }
     case 'perfilDefinir': {
-      const { email, papel: novo } = p;
+      const { papel: novo } = p;
+      // O Auth guarda o e-mail em minúsculas; com maiúsculas o perfil nunca seria vinculado à conta.
+      const email = String(p.email ?? '')
+        .trim()
+        .toLowerCase();
       if (!email || !PAPEIS.includes(novo))
         return reply({ ok: false, message: 'Informe um e-mail e um papel válido (admin/bibliotecario/consulta).' });
+      if (novo !== 'admin') {
+        const { count: outrosAdmins, error: ec } = await sb
+          .from('app_perfil')
+          .select('id', { count: 'exact', head: true })
+          .eq('papel', 'admin')
+          .neq('email', email);
+        if (ec) return reply({ ok: false, message: 'Erro ao verificar administradores: ' + mensagemSegura(ec) });
+        if (!outrosAdmins)
+          return reply({ ok: false, message: 'Não é possível alterar: é o único administrador do sistema.' });
+      }
       const { error } = await sb.from('app_perfil').upsert({ email, papel: novo }, { onConflict: 'email' });
       if (error) return reply({ ok: false, message: mensagemSegura(error) });
       await logar('perfil.definir', 'app_perfil', null, { email, papel: novo });
