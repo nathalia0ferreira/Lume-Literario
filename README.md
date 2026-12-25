@@ -137,6 +137,7 @@ npm test             # testes (node --test)
 
 - **CI** (`.github/workflows/ci.yml`): roda lint + formato + testes em todo push e PR para `main`/`staging`.
 - **Deploy** (`.github/workflows/deploy.yml`): push em `staging` publica no projeto Supabase de homologação; push em `main`, no de produção. Aplica migrations (`supabase db push`) e republica a Edge Function `api`.
+- **Pages** (`.github/workflows/pages.yml`): push em `main` publica as telas em `https://nathalia0ferreira.github.io/Lume-Literario/`.
 - **Banco versionado:** migrations em `supabase/migrations/` (baseline + incrementos). `db/schema.sql` é a versão legível completa.
 - Fluxo de branches, segredos e padrões em [`CONTRIBUTING.md`](CONTRIBUTING.md).
 

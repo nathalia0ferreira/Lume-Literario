@@ -1,0 +1,48 @@
+name: Pages
+
+# Publica as telas no GitHub Pages a cada push em `main`.
+# Requer Settings > Pages > Source: GitHub Actions. Ver OPERATIONS.md, "Hospedagem das telas".
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: Build e publicação
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Build de produção (tsc + Vite)
+        run: npm run build
+
+      - name: Enviar dist/ para o Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+      - name: Publicar
+        id: publicacao
+        uses: actions/deploy-pages@v5

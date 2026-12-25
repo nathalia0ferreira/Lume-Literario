@@ -55,6 +55,12 @@ update app_perfil set papel = 'bibliotecario' where email = 'fulano@dominio';
 
 ---
 
+## Hospedagem das telas (GitHub Pages)
+
+1. GitHub → **Settings → Pages → Source**: **GitHub Actions** (uma vez só).
+2. Supabase → **Edge Functions → Secrets**: inclua `https://nathalia0ferreira.github.io` em `CORS_ORIGIN`, sem barra final e sem `/Lume-Literario`. Mais de uma origem: separe por vírgula. Sem isso, o site abre, mas a API recusa as chamadas.
+3. Push em `main` publica as telas. Para publicar sem push: **Actions → Pages → Run workflow**.
+
 ## SEG‑3 — Restringir CORS_ORIGIN da Edge Function `api`
 
 Por padrão, sem essa variável configurada, a função libera `Access-Control-Allow-Origin: *` (qualquer origem) — mitigado pela exigência de sessão válida + RBAC, mas não é o ideal.
