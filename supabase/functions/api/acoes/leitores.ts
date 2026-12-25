@@ -74,7 +74,7 @@ export async function acoesLeitores(ctx: Contexto): Promise<Response | null> {
         .select('usuario_id, nome, email, cpf, telefone, ativo, data_cadastro')
         .eq('usuario_id', p.id)
         .maybeSingle();
-      if (eu) return reply({ ok: false, message: 'Erro ao carregar leitor: ' + eu.message });
+      if (eu) return reply({ ok: false, message: 'Erro ao carregar leitor: ' + mensagemSegura(eu) });
       if (!leitor) return reply({ ok: false, message: 'Leitor não encontrado.' });
 
       const [{ data: emprestimosRaw, error: ee }, { data: reservasRaw, error: er }] = await Promise.all([
@@ -94,7 +94,7 @@ export async function acoesLeitores(ctx: Contexto): Promise<Response | null> {
           .order('data_reserva', { ascending: false }),
       ]);
       if (ee) return reply({ ok: false, message: 'Erro ao carregar empréstimos: ' + mensagemSegura(ee) });
-      if (er) return reply({ ok: false, message: 'Erro ao carregar reservas: ' + er.message });
+      if (er) return reply({ ok: false, message: 'Erro ao carregar reservas: ' + mensagemSegura(er) });
 
       const emprestimos = (emprestimosRaw || []) as any[];
       const reservas = (reservasRaw || []) as any[];

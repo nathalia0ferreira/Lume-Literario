@@ -123,7 +123,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
         )
         .eq('livro_id', p.id)
         .maybeSingle<LinhaDetalhe>();
-      if (el) return reply({ ok: false, message: 'Erro ao carregar livro: ' + el.message });
+      if (el) return reply({ ok: false, message: 'Erro ao carregar livro: ' + mensagemSegura(el) });
       if (!livro) return reply({ ok: false, message: 'Livro não encontrado.' });
 
       const { data: exemplaresRaw, error: eex } = await sb
@@ -131,7 +131,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
         .select('exemplar_id, codigo_patrimonial, status, motivo_baixa, created_at, updated_at')
         .eq('livro_id', p.id)
         .order('codigo_patrimonial');
-      if (eex) return reply({ ok: false, message: 'Erro ao carregar exemplares: ' + eex.message });
+      if (eex) return reply({ ok: false, message: 'Erro ao carregar exemplares: ' + mensagemSegura(eex) });
       const exemplares = (exemplaresRaw || []) as any[];
       const exemplarIds = exemplares.map((e) => e.exemplar_id);
 
@@ -154,7 +154,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
         .order('data_reserva')
         .order('created_at')
         .order('reserva_id');
-      if (er) return reply({ ok: false, message: 'Erro ao carregar reservas: ' + er.message });
+      if (er) return reply({ ok: false, message: 'Erro ao carregar reservas: ' + mensagemSegura(er) });
       const reservas = (reservasRaw || []) as any[];
 
       // Posição na fila só entre as reservas ainda ativas (mesmo critério de vw_reservas_lista),
@@ -356,7 +356,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
         )
         .eq('exemplar_id', p.id)
         .maybeSingle<LinhaDetalhe>();
-      if (eex) return reply({ ok: false, message: 'Erro ao carregar exemplar: ' + eex.message });
+      if (eex) return reply({ ok: false, message: 'Erro ao carregar exemplar: ' + mensagemSegura(eex) });
       if (!ex) return reply({ ok: false, message: 'Exemplar não encontrado.' });
 
       const [{ data: emprestimosRaw, error: ee }, { data: reservasRaw, error: er }] = await Promise.all([
@@ -375,7 +375,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
           .order('reserva_id'),
       ]);
       if (ee) return reply({ ok: false, message: 'Erro ao carregar empréstimos: ' + mensagemSegura(ee) });
-      if (er) return reply({ ok: false, message: 'Erro ao carregar reservas: ' + er.message });
+      if (er) return reply({ ok: false, message: 'Erro ao carregar reservas: ' + mensagemSegura(er) });
       const emprestimos = (emprestimosRaw || []) as any[];
       const reservasAtivas = (reservasRaw || []) as any[];
 
@@ -544,7 +544,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
     // automaticamente".
     case 'exemplarProximoCodigo': {
       const { data: proximo, error: eprox } = await sb.rpc('proximo_codigo_patrimonial');
-      if (eprox) return reply({ data: null, error: { message: eprox.message } });
+      if (eprox) return reply({ data: null, error: { message: mensagemSegura(eprox) } });
       return reply({ data: proximo, error: null });
     }
 
@@ -590,13 +590,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
         .insert({ titulo, isbn: isbnLimpo, ano_publicacao: ano, categoria_id, editora_id })
         .select('livro_id')
         .single();
-      if (e1 || !livro) {
-        const m = e1?.message || '';
-        return reply({
-          ok: false,
-          message: m.includes('isbn') || m.includes('unique') ? 'ISBN já cadastrado.' : m || 'Erro ao cadastrar livro.',
-        });
-      }
+      if (e1) return reply({ ok: false, message: e1.code === '23505' ? 'ISBN já cadastrado.' : mensagemSegura(e1) });
       const { error: e2 } = await sb
         .from('livro_autor')
         .insert((autoresIds as any[]).map((aid) => ({ livro_id: livro.livro_id, autor_id: aid })));
@@ -604,7 +598,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
         return reply({
           ok: false,
           livro_id: livro.livro_id,
-          message: `Livro salvo, mas erro ao vincular autores: ${e2.message}`,
+          message: `Livro salvo, mas erro ao vincular autores: ${mensagemSegura(e2)}`,
         });
       await logar('livro.criar', 'livro', livro.livro_id, { titulo });
       return reply({ ok: true, livro_id: livro.livro_id, message: 'Livro cadastrado com sucesso!' });
@@ -845,7 +839,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
         .select('status, codigo_patrimonial')
         .eq('exemplar_id', id)
         .maybeSingle();
-      if (eex) return reply({ ok: false, message: 'Erro ao verificar exemplar: ' + eex.message });
+      if (eex) return reply({ ok: false, message: 'Erro ao verificar exemplar: ' + mensagemSegura(eex) });
       if (!exAlvo) return reply({ ok: false, message: 'Exemplar não encontrado.' });
       if (exAlvo.status === 'Emprestado')
         return reply({ ok: false, message: 'Não é possível excluir: este exemplar está emprestado.' });

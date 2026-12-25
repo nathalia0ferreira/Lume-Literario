@@ -21,6 +21,7 @@ import {
   papelDoUsuario,
   reply,
 } from './comum.ts';
+import { fetchComRegistro } from './erros.mjs';
 import { acoesLeitores } from './acoes/leitores.ts';
 import { acoesAcervo } from './acoes/acervo.ts';
 import { acoesCirculacao } from './acoes/circulacao.ts';
@@ -31,8 +32,23 @@ const handler = async (req: Request): Promise<Response> => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return reply({ error: { message: 'Método não suportado.' } }, 405);
 
-  const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+  let action = '',
+    p: any = {},
+    email: string | null = null;
+
+  // Registrar o erro nunca derruba a operação; se falhar, aparece no log da função.
+  const registrarErro = async (mensagem: string, detalhe: Record<string, unknown>) => {
+    console.error('api error:', action, mensagem);
+    try {
+      const { error } = await sb.from('log_erro').insert({ acao: action, usuario_email: email, mensagem, detalhe });
+      if (error) console.error('falha ao gravar log_erro:', error.message);
+    } catch (e) {
+      console.error('falha ao gravar log_erro:', e);
+    }
+  };
+  const sb: any = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
     auth: { persistSession: false },
+    global: { fetch: fetchComRegistro(registrarErro) },
   });
 
   // ---- Autenticação: exige um usuário logado de verdade ----
@@ -41,9 +57,16 @@ const handler = async (req: Request): Promise<Response> => {
     data: { user },
   } = await sb.auth.getUser(token);
   if (!user) return reply({ error: { message: 'Sessão inválida ou expirada. Faça login novamente.' } }, 401);
+  email = user.email ?? null;
 
   // ---- RBAC: papel do usuário (admin / bibliotecario / consulta) ----
-  const papel = await papelDoUsuario(sb, user);
+  let papel: string | null;
+  try {
+    papel = await papelDoUsuario(sb, user);
+  } catch {
+    // Já registrado no log_erro pelo fetchComRegistro.
+    return reply({ error: { message: 'Não foi possível verificar seu acesso. Tente novamente.' } }, 503);
+  }
   if (!papel)
     return reply(
       { ok: false, semPerfil: true, message: 'Sua conta não tem acesso ao sistema. Contate o administrador.' },
@@ -67,8 +90,6 @@ const handler = async (req: Request): Promise<Response> => {
     }
   };
 
-  let action = '',
-    p: any = {};
   try {
     const body = await req.json();
     action = body.action;
@@ -93,18 +114,7 @@ const handler = async (req: Request): Promise<Response> => {
     }
     return reply({ error: { message: 'Ação desconhecida: ' + action } }, 400);
   } catch (e) {
-    const msg = String((e as Error)?.message || e);
-    try {
-      await sb.from('log_erro').insert({
-        acao: action,
-        usuario_email: user.email,
-        mensagem: msg,
-        detalhe: { stack: (e as Error)?.stack ?? null },
-      });
-    } catch (auditErr) {
-      console.error('falha ao registrar erro na auditoria:', auditErr);
-    }
-    console.error('api error:', action, msg);
+    await registrarErro(String((e as Error)?.message || e), { stack: (e as Error)?.stack ?? null });
     return reply({ error: { message: 'Erro inesperado no servidor. Tente novamente.' } }, 500);
   }
 };

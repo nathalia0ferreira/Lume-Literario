@@ -79,14 +79,14 @@ export async function acoesPerfis(ctx: Contexto): Promise<Response | null> {
         .select('id, papel')
         .eq('email', email)
         .maybeSingle();
-      if (eb) return reply({ ok: false, message: 'Erro ao verificar perfil: ' + eb.message });
+      if (eb) return reply({ ok: false, message: 'Erro ao verificar perfil: ' + mensagemSegura(eb) });
       if (!alvo) return reply({ ok: false, message: 'Perfil não encontrado.' });
       if (alvo.papel === 'admin') {
         const { count: totalAdmins, error: ec } = await sb
           .from('app_perfil')
           .select('id', { count: 'exact', head: true })
           .eq('papel', 'admin');
-        if (ec) return reply({ ok: false, message: 'Erro ao verificar administradores: ' + ec.message });
+        if (ec) return reply({ ok: false, message: 'Erro ao verificar administradores: ' + mensagemSegura(ec) });
         if ((totalAdmins || 0) <= 1)
           return reply({ ok: false, message: 'Não é possível remover: é o único administrador do sistema.' });
       }
@@ -103,7 +103,7 @@ export async function acoesPerfis(ctx: Contexto): Promise<Response | null> {
       const { email } = p;
       if (!email) return reply({ ok: false, message: 'E-mail não informado.' });
       const { data: alvo, error: eb } = await sb.from('app_perfil').select('user_id').eq('email', email).maybeSingle();
-      if (eb) return reply({ ok: false, message: 'Erro ao verificar perfil: ' + eb.message });
+      if (eb) return reply({ ok: false, message: 'Erro ao verificar perfil: ' + mensagemSegura(eb) });
       if (!alvo) return reply({ ok: false, message: 'Perfil não encontrado.' });
       if (alvo.user_id)
         return reply({

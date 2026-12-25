@@ -22,13 +22,11 @@ export const CORS = {
 export const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 // Erros do Postgres/PostgREST revelam tabelas, colunas e constraints: só as mensagens de regra de
-// negócio (RAISE EXCEPTION, SQLSTATE P0001) chegam ao usuário; o detalhe técnico fica no log.
-// Erros sem SQLSTATE (Auth, validações da própria função) já são mensagens pensadas para o usuário.
-export const mensagemSegura = (error: { message: string; code?: string }) => {
+// negócio (RAISE EXCEPTION, SQLSTATE P0001) chegam ao usuário.
+// O detalhe técnico vai para o log_erro (ver erros.mjs). Erros do Auth já são pensados para o usuário.
+export const mensagemSegura = (error: { message: string; code?: string; __isAuthError?: boolean }) => {
   const code = error.code ?? '';
-  const ehErroDeBanco = /^[0-9A-Z]{5}$/.test(code) || code.startsWith('PGRST');
-  if (!ehErroDeBanco || code === 'P0001') return error.message;
-  console.error('db error:', code, error.message);
+  if (error.__isAuthError || code === 'P0001') return error.message;
   if (code === '23505') return 'Já existe um registro com esses dados.';
   if (code === '23503') return 'Operação não permitida: o registro está vinculado a outros dados.';
   return 'Erro interno ao acessar o banco. Tente novamente.';
@@ -142,6 +140,7 @@ export const ACOES_STAFF_APENAS = new Set(['auditoriaPagina', 'auditoriaUsuarios
 // não tirava o acesso (a pessoa era recriada como 'consulta' na chamada seguinte).
 export async function papelDoUsuario(sb: any, user: any): Promise<string | null> {
   const porId = await sb.from('app_perfil').select('papel').eq('user_id', user.id).maybeSingle();
+  if (porId.error) throw porId.error; // falha do banco não é o mesmo que "sem perfil"
   if (porId.data?.papel) return porId.data.papel;
   if (user.email) {
     const porEmail = await sb
@@ -150,6 +149,7 @@ export async function papelDoUsuario(sb: any, user: any): Promise<string | null>
       .eq('email', user.email)
       .is('user_id', null)
       .maybeSingle();
+    if (porEmail.error) throw porEmail.error;
     if (porEmail.data) {
       await sb.from('app_perfil').update({ user_id: user.id }).eq('id', porEmail.data.id);
       return porEmail.data.papel;
