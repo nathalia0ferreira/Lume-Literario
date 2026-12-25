@@ -430,7 +430,10 @@ BEGIN
     IF v_palavra = '' THEN CONTINUE; END IF;
     IF v_texto LIKE ('%' || v_palavra || '%') THEN
       CONTINUE;
-    -- Código, ISBN, CPF e data não têm "parecido": palavra com número só vale se constar no texto.
+    -- Código, ISBN, CPF e data não têm "parecido": palavra com número só vale se constar no texto,
+    -- com ou sem a pontuação (o banco guarda CPF, telefone e ISBN sem máscara).
+    ELSIF v_palavra ~ '[0-9]' AND v_texto LIKE '%' || regexp_replace(v_palavra, '[^a-z0-9]', '', 'g') || '%' THEN
+      CONTINUE;
     ELSIF v_palavra !~ '[0-9]' AND v_palavra <% v_texto THEN
       v_alguma_fuzzy := true;
       CONTINUE;

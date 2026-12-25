@@ -1,5 +1,5 @@
 -- Buscar EX0015 trazia também EX0011, EX0002 etc.: a tolerância a erro de digitação
--- tratava códigos parecidos como iguais. Só a linha do "ELSIF" muda.
+-- tratava códigos parecidos como iguais. Só os "ELSIF" mudam.
 CREATE OR REPLACE FUNCTION busca_relevancia(p_texto_normalizado text, p_termo text)
 RETURNS smallint
 LANGUAGE plpgsql STABLE PARALLEL SAFE SET search_path TO 'public', 'extensions' AS $$
@@ -22,7 +22,10 @@ BEGIN
     IF v_palavra = '' THEN CONTINUE; END IF;
     IF v_texto LIKE ('%' || v_palavra || '%') THEN
       CONTINUE;
-    -- Código, ISBN, CPF e data não têm "parecido": palavra com número só vale se constar no texto.
+    -- Código, ISBN, CPF e data não têm "parecido": palavra com número só vale se constar no texto,
+    -- com ou sem a pontuação (o banco guarda CPF, telefone e ISBN sem máscara).
+    ELSIF v_palavra ~ '[0-9]' AND v_texto LIKE '%' || regexp_replace(v_palavra, '[^a-z0-9]', '', 'g') || '%' THEN
+      CONTINUE;
     ELSIF v_palavra !~ '[0-9]' AND v_palavra <% v_texto THEN
       v_alguma_fuzzy := true;
       CONTINUE;
