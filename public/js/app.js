@@ -40,12 +40,11 @@ async function iniciarApp() {
     console.warn('Não foi possível carregar os dados do usuário no cabeçalho.', err);
   }
 
-  try {
-    const { error } = await apiQuery('healthPing');
-    setDbStatus(!error);
-  } catch {
-    setDbStatus(false);
-  }
+  // Sem await: o status do banco não precisa atrasar o menu.
+  apiQuery('healthPing').then(
+    ({ error }) => setDbStatus(!error),
+    () => setDbStatus(false),
+  );
 
   // RBAC: descobre o papel e ajusta a UI
   try {
@@ -81,6 +80,9 @@ async function iniciarApp() {
   // Function). A API também bloqueia a ação caso o link seja forçado.
   const navAuditoria = document.getElementById('nav-auditoria');
   if (navAuditoria) navAuditoria.style.display = papelAtual === 'consulta' ? 'none' : '';
+
+  // O menu nasce oculto no index.html para os itens aparecerem todos juntos, já conforme o papel.
+  document.getElementById('navPrincipal').style.visibility = '';
 
   // Na sidebar, começa com dashboard ativo
   window.lumeReact.montar('dashboard');
