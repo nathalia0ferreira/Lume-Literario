@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/Logo%20lume%20vertical.png" alt="Lume Literário" width="180">
+  <img src="public/assets/Logo%20lume%20vertical.png" alt="Lume Literário" width="180">
 
 # Lume Literário
 
