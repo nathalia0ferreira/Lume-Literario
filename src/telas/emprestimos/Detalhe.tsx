@@ -3,6 +3,7 @@ import { EventoRecolhivel } from '../../componentes/LinhaDoTempo';
 import { podeEscrever } from '../../lib/api';
 import { fmtData, fmtHora, fmtMoeda } from '../../lib/formato';
 import { Modal } from '../../componentes/Modal';
+import { ModalCarregando } from '../../componentes/ModalCarregando';
 import type { DetalheEmprestimo, EventoEmprestimo } from './tipos';
 
 type Linha = { rotulo: string; valor: string; meta?: boolean };
@@ -68,7 +69,7 @@ export function Detalhe({
     });
   }, [id, aoErro]);
 
-  if (!emp) return null;
+  if (!emp) return <ModalCarregando titulo="Detalhes do Empréstimo" aoFechar={aoFechar} />;
   // Badge calculado das datas: o campo situacao desta resposta usa outro vocabulário que o da lista.
   const badge = emp.data_devolucao
     ? { texto: 'Devolvido', classe: 'success' }

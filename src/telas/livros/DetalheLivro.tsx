@@ -3,6 +3,7 @@ import { podeEscrever } from '../../lib/api';
 import { useEvento } from '../../lib/eventos';
 import { fmtData } from '../../lib/formato';
 import { Modal } from '../../componentes/Modal';
+import { ModalCarregando } from '../../componentes/ModalCarregando';
 import { LinhaDoTempo, tituloEvento } from '../../componentes/LinhaDoTempo';
 import { BADGE, STATUS_PT } from '../exemplares/Exemplares';
 import type { LivroDetalhe } from './tipos';
@@ -47,7 +48,7 @@ export function DetalheLivro({
   useEffect(carregar, [carregar]);
   useEvento('lume:livros-mudaram', carregar);
 
-  if (!livro) return null;
+  if (!livro) return <ModalCarregando titulo="Detalhes do Livro" aoFechar={aoFechar} />;
   const exemplares = livro.exemplares ?? [];
   const reservas = livro.reservas ?? [];
   // eventos vem do mais recente para o mais antigo.

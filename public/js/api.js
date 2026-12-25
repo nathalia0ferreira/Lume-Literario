@@ -4,7 +4,9 @@
    pela Edge Function "api" (que roda com a chave de serviço e
    valida a sessão). Envia o token da sessão em cada chamada.
    ============================================================ */
-const API_URL = SUPA_URL + '/functions/v1/api';
+// Roda a API na região do banco: cada ação faz várias consultas, e a distância entre os dois pesa em todas.
+// Se o projeto Supabase mudar de região, trocar aqui.
+const API_URL = SUPA_URL + '/functions/v1/api?forceFunctionRegion=us-east-1';
 
 async function _api(action, payload) {
   let token = SUPA_KEY; // fallback (a função rejeita se não houver usuário real)

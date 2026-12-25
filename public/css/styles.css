@@ -3653,6 +3653,11 @@ tbody tr:has(.action-menu.open) {
   background-size: 200% 100%;
   animation: esqueleto-brilho 1.2s ease-in-out infinite;
 }
+.modal-carregando {
+  display: grid;
+  gap: 18px;
+  padding: 12px 0 24px;
+}
 .linha-esqueleto td:nth-child(odd) .esqueleto {
   width: 45%;
 }

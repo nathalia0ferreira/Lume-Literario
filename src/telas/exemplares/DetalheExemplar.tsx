@@ -3,6 +3,7 @@ import { podeEscrever } from '../../lib/api';
 import { useEvento } from '../../lib/eventos';
 import { fmtData } from '../../lib/formato';
 import { Modal } from '../../componentes/Modal';
+import { ModalCarregando } from '../../componentes/ModalCarregando';
 import { LinhaDoTempo, type EventoHistorico } from '../../componentes/LinhaDoTempo';
 import { BADGE, STATUS_PT } from './Exemplares';
 
@@ -59,7 +60,7 @@ export function DetalheExemplar({
   useEffect(carregar, [carregar]);
   useEvento('lume:exemplares-mudaram', carregar);
 
-  if (!ex) return null;
+  if (!ex) return <ModalCarregando titulo="Detalhes do Exemplar" aoFechar={aoFechar} />;
   const eventos = ex.eventos ?? [];
   const status = STATUS_PT[ex.status as keyof typeof STATUS_PT] || ex.status;
   // eventos vem do mais recente para o mais antigo.

@@ -3,6 +3,7 @@ import { podeEscrever } from '../../lib/api';
 import { useEvento } from '../../lib/eventos';
 import { fmtCPF, fmtData, fmtTelefone } from '../../lib/formato';
 import { Modal } from '../../componentes/Modal';
+import { ModalCarregando } from '../../componentes/ModalCarregando';
 import { LinhaDoTempo, type EventoHistorico } from '../../componentes/LinhaDoTempo';
 
 type Leitor = {
@@ -60,7 +61,7 @@ export function DetalheLeitor({
   useEffect(carregar, [carregar]);
   useEvento('lume:leitores-mudaram', carregar);
 
-  if (!leitor) return null;
+  if (!leitor) return <ModalCarregando titulo="Central do Leitor" aoFechar={aoFechar} />;
   const [ano, mes] = (leitor.data_cadastro ?? '').split('-');
   const desde = mes
     ? `Leitor(a) cadastrado(a) desde ${MESES[parseInt(mes) - 1]} de ${ano}`
