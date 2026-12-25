@@ -613,17 +613,23 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
         .from('livro')
         .update({ titulo, isbn: isbnLimpo, ano_publicacao: ano, categoria_id, editora_id })
         .eq('livro_id', id);
-      if (e1) return reply({ ok: false, message: 'Erro: ' + e1.message });
-      await sb.from('livro_autor').delete().eq('livro_id', id);
-      const { error: e2 } = await sb
-        .from('livro_autor')
-        .insert((autoresIds as any[]).map((aid) => ({ livro_id: id, autor_id: aid })));
+      if (e1) return reply({ ok: false, message: e1.code === '23505' ? 'ISBN já cadastrado.' : mensagemSegura(e1) });
       await logar('livro.atualizar', 'livro', id);
-      return reply(
-        e2
-          ? { ok: true, message: 'Livro atualizado, mas erro ao salvar autores: ' + e2.message }
-          : { ok: true, message: 'Livro atualizado com sucesso.' },
+      // Grava os novos antes de tirar os antigos: se falhar no meio, o livro não fica sem autor.
+      const { error: e2 } = await sb.from('livro_autor').upsert(
+        (autoresIds as any[]).map((aid) => ({ livro_id: id, autor_id: aid })),
+        { onConflict: 'livro_id,autor_id', ignoreDuplicates: true },
       );
+      const { error: e3 } = e2
+        ? { error: e2 }
+        : await sb
+            .from('livro_autor')
+            .delete()
+            .eq('livro_id', id)
+            .not('autor_id', 'in', `(${(autoresIds as any[]).join(',')})`);
+      if (e3)
+        return reply({ ok: false, message: 'Livro atualizado, mas erro ao salvar autores: ' + mensagemSegura(e3) });
+      return reply({ ok: true, message: 'Livro atualizado com sucesso.' });
     }
     case 'livroExcluir': {
       const { id } = p;
