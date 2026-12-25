@@ -1,6 +1,17 @@
 // Acervo: livros, exemplares e catálogos (categorias, editoras, autores).
 import type { Contexto, LinhaDetalhe } from '../comum.ts';
-import { buscarPagina, diffDias, mensagemSegura, normalizarISBN, q, reply, todayStr } from '../comum.ts';
+import {
+  buscarPagina,
+  diffDias,
+  mensagemSegura,
+  multaDe,
+  normalizarISBN,
+  q,
+  reply,
+  todayStr,
+  valorDiaMulta,
+  valorMultaAtual,
+} from '../comum.ts';
 
 // Devolve a resposta da ação, ou null se a ação não pertence a esta área.
 export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
@@ -139,7 +150,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
         ? await sb
             .from('emprestimo')
             .select(
-              'emprestimo_id, exemplar_id, data_retirada, data_prevista, data_devolucao, usuario:usuario_id(nome)',
+              'emprestimo_id, exemplar_id, data_retirada, data_prevista, data_devolucao, usuario:usuario_id(nome), multa(valor_dia, valor_total, pago)',
             )
             .in('exemplar_id', exemplarIds)
             .order('data_retirada', { ascending: false })
@@ -189,6 +200,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
       };
 
       const hoje = todayStr();
+      const valorDia = await valorDiaMulta(sb);
       const eventos: any[] = [];
 
       const logLivroCriar = primeiroLog('livro', livro.livro_id, 'livro.criar');
@@ -216,6 +228,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
           : hoje > e.data_prevista
             ? diffDias(e.data_prevista, hoje)
             : 0;
+        const valorMulta = valorMultaAtual(multaDe(e), !!e.data_devolucao, diasAtraso, valorDia);
         const logCriar = primeiroLog('emprestimo', e.emprestimo_id, 'emprestimo.criar');
         const logDevolver = e.data_devolucao ? ultimoLog('emprestimo', e.emprestimo_id, 'emprestimo.devolver') : null;
         eventos.push({
@@ -235,6 +248,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
               ? 'Atrasado'
               : 'Ativo',
           dias_atraso: diasAtraso,
+          multa_valor: valorMulta,
           responsavel: logCriar?.usuario_email || null,
         });
         if (e.data_devolucao) {
@@ -246,6 +260,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
             exemplar: exCod,
             data_devolucao: e.data_devolucao,
             dias_atraso: diasAtraso,
+            multa_valor: valorMulta,
             responsavel: logDevolver?.usuario_email || null,
           });
         }
@@ -362,7 +377,9 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
       const [{ data: emprestimosRaw, error: ee }, { data: reservasRaw, error: er }] = await Promise.all([
         sb
           .from('emprestimo')
-          .select('emprestimo_id, data_retirada, data_prevista, data_devolucao, usuario:usuario_id(nome)')
+          .select(
+            'emprestimo_id, data_retirada, data_prevista, data_devolucao, usuario:usuario_id(nome), multa(valor_dia, valor_total, pago)',
+          )
           .eq('exemplar_id', p.id)
           .order('data_retirada', { ascending: false }),
         sb
@@ -394,6 +411,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
       const todosLogs = (ent: string, id: any, acao: string) => logsPorChave[`${ent}:${id}:${acao}`] || [];
 
       const hoje = todayStr();
+      const valorDia = await valorDiaMulta(sb);
       const eventos: any[] = [];
 
       const logCadastro = primeiroLog('exemplar', ex.exemplar_id, 'exemplar.criar');
@@ -431,6 +449,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
           : hoje > e.data_prevista
             ? diffDias(e.data_prevista, hoje)
             : 0;
+        const valorMulta = valorMultaAtual(multaDe(e), !!e.data_devolucao, diasAtraso, valorDia);
         const logCriar = primeiroLog('emprestimo', e.emprestimo_id, 'emprestimo.criar');
         const logsDevolver = todosLogs('emprestimo', e.emprestimo_id, 'emprestimo.devolver');
         const logDevolver = e.data_devolucao ? (logsDevolver[logsDevolver.length - 1] ?? null) : null;
@@ -451,6 +470,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
               ? 'Atrasado'
               : 'Ativo',
           dias_atraso: diasAtraso,
+          multa_valor: valorMulta,
           responsavel: logCriar?.usuario_email || null,
         });
         if (e.data_devolucao) {
@@ -462,6 +482,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
             exemplar: ex.codigo_patrimonial,
             data_devolucao: e.data_devolucao,
             dias_atraso: diasAtraso,
+            multa_valor: valorMulta,
             responsavel: logDevolver?.usuario_email || null,
           });
         }
