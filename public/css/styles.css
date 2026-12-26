@@ -406,28 +406,6 @@ h3 {
   letter-spacing: -0.1px;
 }
 
-/* ===== OVERDUE BANNER ===== */
-.overdue-banner {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: rgba(107, 15, 26, 0.07);
-  border: 1px solid rgba(107, 15, 26, 0.22);
-  border-left: 4px solid var(--primary);
-  border-radius: 10px;
-  padding: 12px 18px;
-  margin-bottom: 28px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--primary);
-  font-family: 'Inter', system-ui, sans-serif;
-}
-.overdue-banner svg {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-}
-
 /* ===== KPI CARDS — 6 variantes cromáticas ===== */
 .stats {
   display: grid;
@@ -1434,12 +1412,6 @@ tbody tr:hover {
   /* Form cards */
   .form-card {
     padding: 16px 14px;
-  }
-
-  /* Overdue banner */
-  .overdue-banner {
-    padding: 10px 12px;
-    font-size: 13px;
   }
 
   /* Usuarios KPI cards menores */
@@ -3672,13 +3644,6 @@ header,
   font-style: italic;
   font-size: 17px;
 }
-.overdue-banner {
-  background: rgba(107, 15, 26, 0.06);
-  border: 1px solid rgba(107, 15, 26, 0.2);
-  border-radius: 999px;
-  padding: 14px 22px;
-  font-size: 16px;
-}
 /* Cards alternam vinho e creme */
 .stat-card,
 .stat-card.green,
@@ -3830,50 +3795,6 @@ header h1 span {
       url('../assets/fundo-biblioteca.webp') right center / auto 100% no-repeat,
       var(--bg);
   }
-}
-.overdue-banner {
-  gap: 16px;
-}
-.overdue-icone {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--primary);
-  color: var(--white);
-  font-weight: 800;
-}
-.overdue-link {
-  margin-left: auto;
-  color: var(--primary);
-  font-weight: 500;
-  font-size: 14px;
-  white-space: nowrap;
-}
-#atrasos-painel {
-  scroll-margin-top: calc(var(--header-h) + 16px);
-}
-.overdue-link {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  border: 1px solid var(--primary);
-  border-radius: 50%;
-  font-size: 22px;
-  line-height: 1;
-  text-decoration: none;
-  transition:
-    background 0.2s,
-    color 0.2s;
-}
-.overdue-link:hover,
-.overdue-link:focus-visible {
-  background: var(--primary);
-  color: var(--white);
 }
 /* Celular e tablet: 2 por linha, em xadrez para não empilhar o vinho numa coluna */
 @media (max-width: 899px) {

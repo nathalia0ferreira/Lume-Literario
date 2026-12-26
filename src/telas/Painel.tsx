@@ -153,25 +153,6 @@ export function Painel() {
         </div>
       </div>
 
-      {lista.length > 0 && (
-        <div className="overdue-banner">
-          <span className="overdue-icone" aria-hidden="true">
-            !
-          </span>
-          <span>
-            <strong>{lista.length}</strong> empréstimo(s) em atraso.
-          </span>
-          <a
-            className="overdue-link"
-            href="#atrasos-painel"
-            aria-label="Ver empréstimos em atraso"
-            title="Ver empréstimos em atraso"
-          >
-            ›
-          </a>
-        </div>
-      )}
-
       <div className="stats" aria-live="polite" aria-busy={!stats}>
         {!stats ? (
           Array.from({ length: 6 }, (_, i) => (
@@ -231,7 +212,7 @@ export function Painel() {
       )}
 
       <div className="dashboard-block">
-        <h3 id="atrasos-painel" className="block-title">
+        <h3 className="block-title">
           <svg
             viewBox="0 0 24 24"
             fill="none"
