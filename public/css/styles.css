@@ -3737,7 +3737,7 @@ header,
   background: var(--primary);
   color: var(--bg);
 }
-/* Barra de cima do mockup: curva dourada, botão redondo, logo em quadro creme */
+/* Barra de cima do mockup: curva dourada, botão do menu, logo em quadro creme */
 :root {
   --header-h: 84px;
   --faixa: linear-gradient(90deg, var(--primary-deep), var(--primary) 55%, var(--primary-dark));
@@ -3747,13 +3747,17 @@ header::before {
     center / 100% 100% no-repeat;
 }
 .sidebar-toggle {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   justify-content: center;
   align-items: center;
-  border: 1px solid rgba(212, 191, 130, 0.45);
-  border-radius: 50%;
-  color: var(--bg);
+  border: none;
+  border-radius: 10px;
+  color: var(--gold);
+}
+/* Três linhas no celular; no computador, a setinha na borda do menu */
+.icone-seta {
+  display: none;
 }
 .header-logo {
   height: 52px;
@@ -3939,7 +3943,7 @@ header h1 span {
 .sidebar-user .user-role {
   color: var(--gold);
 }
-/* Computador: logo, nome e botão cabem na largura da barra lateral, como se fossem o topo dela */
+/* Computador: logo e nome ficam sobre a barra lateral; o botão, na borda entre ela e a página */
 @media (min-width: 901px) {
   header {
     padding: 0 12px;
@@ -3964,14 +3968,43 @@ header h1 span {
     pointer-events: none;
   }
   .header-left {
+    position: static; /* o botão se posiciona pelo header, para acompanhar a borda do menu */
     gap: 10px;
-    max-width: 226px;
   }
   .sidebar-toggle {
-    margin-left: auto;
-    width: 36px;
-    height: 36px;
-    flex-shrink: 0;
+    position: absolute;
+    top: calc(100% + 14px);
+    left: calc(var(--sidebar-w) - 14px);
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    background: var(--white);
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    color: var(--primary);
+    /* Mesmo tempo da largura da .sidebar */
+    transition:
+      left 0.25s,
+      background 0.2s,
+      color 0.2s;
+  }
+  .sidebar-toggle:hover {
+    background: var(--primary);
+    color: var(--white);
+  }
+  .sidebar-toggle svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.25s;
+  }
+  .container:has(.sidebar.collapsed) .sidebar-toggle svg {
+    transform: rotate(180deg);
+  }
+  .icone-menu {
+    display: none;
+  }
+  .icone-seta {
+    display: inline;
   }
   .header-logo {
     height: 44px;
@@ -3994,6 +4027,7 @@ header h1 span {
     z-index: 90;
   }
   .sidebar.collapsed #navPrincipal {
+    padding-top: 40px; /* deixa a setinha acima do primeiro ícone, sem encostar */
     overflow: hidden auto;
     min-height: 0;
   }

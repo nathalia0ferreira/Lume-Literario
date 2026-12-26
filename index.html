@@ -20,11 +20,23 @@
           <div class="header-title">
             <h1>Lume <span>Literário</span></h1>
           </div>
-          <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" aria-label="Abrir menu">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="18" x2="21" y2="18" />
+          <button
+            class="sidebar-toggle"
+            id="sidebarToggle"
+            onclick="toggleSidebar()"
+            aria-label="Abrir ou fechar menu"
+            title="Abrir ou fechar menu"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path class="icone-menu" d="M3 6h18M3 12h18M3 18h18" />
+              <path class="icone-seta" d="M15 6l-6 6 6 6" stroke-width="2.6" stroke-linejoin="round" />
             </svg>
           </button>
         </div>
