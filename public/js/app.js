@@ -79,6 +79,9 @@ async function iniciarApp() {
   const navPerfis = document.getElementById('nav-perfis');
   if (navPerfis) navPerfis.style.display = papelAtual === 'admin' ? '' : 'none';
 
+  // Só o admin troca a senha pela tela; quem esquece a sua é removido e cria outra conta.
+  document.getElementById('menuSenha').style.display = papelAtual === 'admin' ? '' : 'none';
+
   // RBAC: 'consulta' não vê "Auditoria" na sidebar (expõe e-mails de equipe
   // e histórico detalhado de alterações — ver ACOES_STAFF_APENAS na Edge
   // Function). A API também bloqueia a ação caso o link seja forçado.

@@ -63,7 +63,7 @@ export function MeuPerfil({ foco }: { foco?: 'security' }) {
     if (trocando) return;
     const { atual, nova, confirmar } = senha;
     if (!atual || !nova || !confirmar) return mostrarAlertaSenha('Preencha todos os campos.', false);
-    if (nova.length < 6) return mostrarAlertaSenha('A nova senha deve ter pelo menos 6 caracteres.', false);
+    if (nova.length < 8) return mostrarAlertaSenha('A nova senha deve ter pelo menos 8 caracteres.', false);
     if (nova !== confirmar) return mostrarAlertaSenha('As senhas não coincidem.', false);
     setTrocando(true);
     const email = dados?.email || usuarioEmail;
@@ -75,7 +75,16 @@ export function MeuPerfil({ foco }: { foco?: 'security' }) {
     }
     const { error } = await sb.auth.updateUser({ password: nova });
     setTrocando(false);
-    if (error) return mostrarAlertaSenha('Erro ao alterar senha: ' + error.message, false);
+    if (error) {
+      const motivos: Record<string, string> = {
+        same_password: 'A nova senha deve ser diferente da atual.',
+        weak_password: 'Senha fraca. Use uma senha mais longa, com letras, números e símbolos.',
+      };
+      return mostrarAlertaSenha(
+        motivos[error.code ?? ''] ?? 'Não foi possível alterar a senha. Tente novamente.',
+        false,
+      );
+    }
     mostrarAlertaSenha('Senha alterada com sucesso!', true);
     setSenha({ atual: '', nova: '', confirmar: '' });
   }
@@ -163,18 +172,20 @@ export function MeuPerfil({ foco }: { foco?: 'security' }) {
             </button>
           </div>
 
-          <div className="form-card" ref={seguranca}>
-            <h3>Segurança</h3>
-            {alertaSenha}
-            <div className="form-grid form-grid-1col">
-              {campoSenha('atual', 'Senha Atual', 'current-password')}
-              {campoSenha('nova', 'Nova Senha', 'new-password', 'Mínimo de 6 caracteres.')}
-              {campoSenha('confirmar', 'Confirmar Nova Senha', 'new-password')}
+          {papelAtual === 'admin' && (
+            <div className="form-card" ref={seguranca}>
+              <h3>Segurança</h3>
+              {alertaSenha}
+              <div className="form-grid form-grid-1col">
+                {campoSenha('atual', 'Senha Atual', 'current-password')}
+                {campoSenha('nova', 'Nova Senha', 'new-password', 'Mínimo de 8 caracteres.')}
+                {campoSenha('confirmar', 'Confirmar Nova Senha', 'new-password')}
+              </div>
+              <button className="btn btn-primary" onClick={trocarSenha} disabled={trocando}>
+                Alterar Senha
+              </button>
             </div>
-            <button className="btn btn-primary" onClick={trocarSenha} disabled={trocando}>
-              Alterar Senha
-            </button>
-          </div>
+          )}
         </div>
 
         <div className="perfil-aside">

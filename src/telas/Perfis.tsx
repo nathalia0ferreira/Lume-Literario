@@ -217,7 +217,11 @@ export function Perfis() {
                           Liberar
                         </button>
                       )}
-                      {pf.email !== usuarioEmail && (
+                      {pf.email === usuarioEmail ? (
+                        <button className="btn btn-outline btn-sm" onClick={() => showMeuPerfil('security')}>
+                          Alterar senha
+                        </button>
+                      ) : (
                         <button className="btn btn-danger btn-sm" disabled={ocupado} onClick={() => remover(pf.email)}>
                           Remover
                         </button>

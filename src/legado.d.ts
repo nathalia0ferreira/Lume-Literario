@@ -11,6 +11,7 @@ declare global {
   function apiWrite(action: string, payload?: object): Promise<{ ok: boolean; message: string }>;
   let papelAtual: 'admin' | 'bibliotecario' | 'consulta';
   let usuarioEmail: string;
+  function showMeuPerfil(foco?: 'security'): void;
   function showSection(id: string, btn: HTMLElement | null, dados?: object): Promise<void>;
   // Modais globais, abertos por src/globais.tsx.
   function abrirDetalhesLivro(id: string): void;
