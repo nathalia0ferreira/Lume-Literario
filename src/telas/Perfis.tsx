@@ -5,6 +5,7 @@ import { LinhasCarregando } from '../componentes/LinhasCarregando';
 import { Modal } from '../componentes/Modal';
 import { Seletor, type Opcao } from '../componentes/Seletor';
 import { useAlerta } from '../componentes/useAlerta';
+import { useConfirmacao } from '../componentes/useConfirmacao';
 
 type Papel = 'admin' | 'bibliotecario' | 'consulta';
 type Status = 'liberado' | 'aguardando' | 'sem_conta';
@@ -55,6 +56,7 @@ export function Perfis() {
   const [ocupado, setOcupado] = useState(false);
   const [aberto, setAberto] = useState<Perfil | null>(null);
   const [alerta, mostrarAlerta] = useAlerta();
+  const [confirmacao, confirmar] = useConfirmacao();
   const tabela = useRef<HTMLTableElement>(null);
 
   useEffect(() => {
@@ -118,8 +120,10 @@ export function Perfis() {
     }
   }
 
-  async function remover(e: string) {
-    if (!confirm(`Remover ${e}? A conta é apagada e a pessoa perde o acesso. Isso não pode ser desfeito.`)) return;
+  async function remover({ email: e, status }: Perfil) {
+    const efeito =
+      status === 'sem_conta' ? 'Este perfil ainda não tem conta.' : 'A conta é apagada e a pessoa perde o acesso.';
+    if (!(await confirmar('Remover perfil', `Remover ${e}? ${efeito} Isso não pode ser desfeito.`, 'Remover'))) return;
     const res = await executar(() => escrever('perfilRemover', { email: e }));
     if (!res) return;
     setAberto(null);
@@ -222,7 +226,7 @@ export function Perfis() {
                           Alterar senha
                         </button>
                       ) : (
-                        <button className="btn btn-danger btn-sm" disabled={ocupado} onClick={() => remover(pf.email)}>
+                        <button className="btn btn-danger btn-sm" disabled={ocupado} onClick={() => remover(pf)}>
                           Remover
                         </button>
                       )}
@@ -294,7 +298,7 @@ export function Perfis() {
                 <button className="btn btn-outline btn-sm" onClick={() => copiar(aberto.email)}>
                   Copiar e-mail
                 </button>
-                <button className="btn btn-danger btn-sm" disabled={ocupado} onClick={() => remover(aberto.email)}>
+                <button className="btn btn-danger btn-sm" disabled={ocupado} onClick={() => remover(aberto)}>
                   Remover
                 </button>
               </>
@@ -305,6 +309,7 @@ export function Perfis() {
           </div>
         </Modal>
       )}
+      {confirmacao}
     </>
   );
 }

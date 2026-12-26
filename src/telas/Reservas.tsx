@@ -7,6 +7,7 @@ import { LinhasCarregando } from '../componentes/LinhasCarregando';
 import { Paginacao } from '../componentes/Paginacao';
 import { Seletor, type Opcao } from '../componentes/Seletor';
 import { useAlerta } from '../componentes/useAlerta';
+import { useConfirmacao } from '../componentes/useConfirmacao';
 
 type Status = 'Ativa' | 'Atendida' | 'Cancelada';
 type Reserva = {
@@ -59,6 +60,7 @@ export function Reservas({ leitor, livroId }: ReservasProps) {
   const [aberta, setAberta] = useState<Reserva | null>(null);
   const [filaAberta, setFilaAberta] = useState<Resumo['fila'] | null>(null);
   const [alerta, mostrarAlerta] = useAlerta();
+  const [confirmacao, confirmar] = useConfirmacao();
 
   useEffect(() => {
     apiQuery<{ livro_id: string; titulo: string }[]>('livrosBasico').then(({ data }) =>
@@ -132,9 +134,10 @@ export function Reservas({ leitor, livroId }: ReservasProps) {
     if (await executar('reservaCriar', { usuario_id: usuario, livro_id: livro })) setPagina(1);
   }
 
-  const mudarStatus = (r: Reserva, status: Status) => {
+  const mudarStatus = async (r: Reserva, status: Status) => {
     const quem = r.usuario_nome || 'este leitor';
-    if (status === 'Cancelada' && !confirm(`Cancelar a reserva de ${quem}? A posição na fila será perdida.`)) return;
+    const texto = `Cancelar a reserva de ${quem}? A posição na fila será perdida.`;
+    if (status === 'Cancelada' && !(await confirmar('Cancelar reserva', texto, 'Cancelar reserva'))) return;
     setAberta(null);
     executar('reservaAtualizarStatus', { id: r.reserva_id, status });
   };
@@ -399,6 +402,7 @@ export function Reservas({ leitor, livroId }: ReservasProps) {
           </div>
         </Modal>
       )}
+      {confirmacao}
     </>
   );
 }

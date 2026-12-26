@@ -5,6 +5,7 @@ import { Destaque } from '../componentes/Destaque';
 import { LinhasCarregando } from '../componentes/LinhasCarregando';
 import { Paginacao } from '../componentes/Paginacao';
 import { useAlerta } from '../componentes/useAlerta';
+import { useConfirmacao } from '../componentes/useConfirmacao';
 
 type Multa = {
   multa_id: string;
@@ -26,6 +27,7 @@ export function Multas() {
   const [recarga, setRecarga] = useState(0);
   const [pagando, setPagando] = useState(false);
   const [alerta, mostrarAlerta] = useAlerta();
+  const [confirmacao, confirmar] = useConfirmacao();
 
   // Espera 300 ms sem digitar antes de buscar, para não chamar a API a cada tecla.
   useEffect(() => {
@@ -51,7 +53,8 @@ export function Multas() {
   }, [termo, pagina, recarga]);
 
   async function pagar(id: string) {
-    if (pagando || !confirm('Confirmar registro do pagamento desta multa?')) return;
+    if (pagando) return;
+    if (!(await confirmar('Registrar pagamento', 'Confirmar o pagamento desta multa?', 'Registrar pagamento'))) return;
     setPagando(true);
     const res = await escrever('multaPagar', { id });
     setPagando(false);
@@ -178,6 +181,7 @@ export function Multas() {
           />
         )}
       </div>
+      {confirmacao}
     </>
   );
 }
