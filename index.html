@@ -43,12 +43,7 @@
           <nav id="navPrincipal" style="visibility: hidden">
             <div class="nav-group">
               <span class="nav-group-label">GERAL</span>
-              <button
-                class="nav-item active"
-                id="nav-dashboard"
-                onclick="showSection('dashboard', this)"
-                aria-current="page"
-              >
+              <button class="nav-item" id="nav-dashboard" onclick="showSection('dashboard', this)">
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -281,7 +276,7 @@
         <!-- MAIN CONTENT -->
         <main role="main" class="main-content">
           <!-- DASHBOARD -->
-          <section id="dashboard" class="section active" role="tabpanel"></section>
+          <section id="dashboard" class="section" role="tabpanel"></section>
 
           <!-- LEITORES -->
           <section id="usuarios" class="section" role="tabpanel"></section>
@@ -321,8 +316,8 @@
     </div>
     <!-- /#appRoot -->
 
-    <!-- Tela de login -->
-    <div id="loginOverlay" class="login-screen active">
+    <!-- Tela de login: nasce oculta; app.js a abre só quando não há sessão. -->
+    <div id="loginOverlay" class="login-screen">
       <div class="login-card">
         <aside class="login-brand">
           <img

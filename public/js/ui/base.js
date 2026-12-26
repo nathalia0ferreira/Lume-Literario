@@ -9,6 +9,7 @@ function showSection(id, btn, dados) {
     t.removeAttribute('aria-current');
   });
   document.getElementById(id).classList.add('active');
+  sessionStorage.setItem('lume:pagina', id);
   if (btn) {
     btn.classList.add('active');
     btn.setAttribute('aria-current', 'page');

@@ -17,10 +17,6 @@ const AuthService = {
     const { data } = await sb.auth.getSession();
     return data.session;
   },
-  async usuarioAtual() {
-    const { data } = await sb.auth.getUser();
-    return data.user;
-  },
   async entrar(usuario, senha) {
     if (!usuario || !senha) return { ok: false, message: 'Informe usuário e senha.' };
     const email = usuario.includes('@') ? usuario : usuario + AUTH_DOMINIO;

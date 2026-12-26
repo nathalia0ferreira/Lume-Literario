@@ -26,11 +26,12 @@ function mostrarApp() {
   document.getElementById('appRoot').style.display = '';
 }
 
-// Inicializa a aplicação após autenticação confirmada
-async function iniciarApp() {
-  // Pega o usuário atual do Supabase Auth
+// Inicializa a aplicação após autenticação confirmada.
+// aoAtualizar: já havia sessão, então abre na hora com o último papel confirmado e confere depois.
+async function iniciarApp(aoAtualizar) {
+  let user = null;
   try {
-    const user = await AuthService.usuarioAtual();
+    user = (await AuthService.sessao())?.user;
     if (user?.email) {
       usuarioEmail = user.email;
       const nome = user.email.split('@')[0];
@@ -42,6 +43,17 @@ async function iniciarApp() {
     console.warn('Não foi possível carregar os dados do usuário no cabeçalho.', err);
   }
 
+  // Guardado junto com o id: o papel de uma conta nunca vale para outra.
+  const [idSalvo, papelSalvo] = (localStorage.getItem('lume:papel') || '').split(':');
+  const abriuAntes = Boolean(aoAtualizar && papelSalvo && idSalvo === user?.id);
+  if (abriuAntes) {
+    papelAtual = papelSalvo;
+    abrirApp();
+  } else if (aoAtualizar) {
+    // Primeira vez neste navegador: mostra ao menos a estrutura, em vez de uma página em branco.
+    mostrarApp();
+  }
+
   // Sem await: o status do banco não precisa atrasar o menu.
   apiQuery('healthPing').then(
     ({ error }) => setDbStatus(!error),
@@ -51,10 +63,14 @@ async function iniciarApp() {
   // RBAC: descobre o papel e ajusta a UI
   try {
     const res = await apiQuery('perfilMeu');
-    if (res?.data?.papel) papelAtual = res.data.papel;
+    if (res?.data?.papel) {
+      papelAtual = res.data.papel;
+      if (user) localStorage.setItem('lume:papel', `${user.id}:${papelAtual}`);
+    }
     // Conta autenticada, mas sem perfil em app_perfil: a API nega tudo (403).
     // Encerra a sessão e volta ao login com o aviso, em vez de abrir a UI vazia.
     if (res?.semPerfil) {
+      localStorage.removeItem('lume:papel');
       await AuthService.sair();
       document.getElementById('appRoot').style.display = 'none';
       document.getElementById('loginOverlay').classList.add('active');
@@ -67,6 +83,11 @@ async function iniciarApp() {
     papelAtual = 'consulta';
   }
   // Só agora: quem ainda não foi liberado continua no login, sem ver o sistema abrir e fechar.
+  if (!abriuAntes || papelAtual !== papelSalvo) abrirApp();
+}
+
+// Mostra o sistema conforme o papelAtual e abre a página em que a pessoa estava.
+function abrirApp() {
   mostrarApp();
   document.body.classList.toggle('somente-leitura', papelAtual === 'consulta');
 
@@ -91,8 +112,12 @@ async function iniciarApp() {
   // O menu nasce oculto no index.html para os itens aparecerem todos juntos, já conforme o papel.
   document.getElementById('navPrincipal').style.visibility = '';
 
-  // Na sidebar, começa com dashboard ativo
-  window.lumeReact.montar('dashboard');
+  // Ao atualizar, volta à página em que a pessoa estava, se o papel dela ainda a permite.
+  const pagina = sessionStorage.getItem('lume:pagina');
+  const nav = document.getElementById('nav-' + pagina);
+  if (pagina === 'meuPerfil') showMeuPerfil();
+  else if (nav && nav.style.display !== 'none') showSection(pagina, nav);
+  else showSection('dashboard', document.getElementById('nav-dashboard'));
 }
 
 function showMeuPerfil(focusSection) {
@@ -104,6 +129,7 @@ function showMeuPerfil(focusSection) {
     t.removeAttribute('aria-current');
   });
   document.getElementById('meuPerfil')?.classList.add('active');
+  sessionStorage.setItem('lume:pagina', 'meuPerfil');
   window.scrollTo(0, 0);
   window.lumeReact.montar('meuPerfil', { foco: focusSection });
 }
@@ -126,6 +152,8 @@ async function login() {
 }
 async function logout() {
   await AuthService.sair();
+  sessionStorage.removeItem('lume:pagina');
+  localStorage.removeItem('lume:papel');
   location.reload();
 }
 
@@ -184,9 +212,7 @@ window.onload = async function () {
     console.warn('Não foi possível verificar a sessão; exibindo o login.', err);
   }
   if (sess) {
-    // Quem já tem sessão vê a estrutura na hora, em vez de uma página em branco.
-    mostrarApp();
-    await iniciarApp();
+    await iniciarApp(true);
   } else {
     document.getElementById('loginOverlay').classList.add('active');
     setTimeout(() => document.getElementById('loginUser')?.focus(), 60);
