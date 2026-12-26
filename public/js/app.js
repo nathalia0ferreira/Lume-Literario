@@ -188,10 +188,13 @@ function mostrarCriarConta(mostrar) {
   document.getElementById(mostrar ? 'contaUsuario' : 'loginUser').focus();
 }
 async function criarConta() {
-  const usuario = document.getElementById('contaUsuario').value.trim();
+  let usuario = document.getElementById('contaUsuario').value.trim().toLowerCase();
+  // O login aceita o e-mail completo do sistema; aqui também.
+  if (usuario.endsWith(AUTH_DOMINIO)) usuario = usuario.slice(0, -AUTH_DOMINIO.length);
   const senha = document.getElementById('contaSenha').value;
   const avisar = (msg) => showAlert('contaAlert', msg, 'error');
   if (!usuario) return avisar('Informe o usuário.');
+  if (usuario.includes('@')) return avisar('Não use @ no usuário. Digite só o nome, por exemplo: maria.silva');
   if (senha.length < 8) return avisar('A senha deve ter pelo menos 8 caracteres.');
   if (senha !== document.getElementById('contaConfirmar').value) return avisar('As senhas não coincidem.');
   const btn = document.getElementById('btnConta');
