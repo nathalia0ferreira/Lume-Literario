@@ -2,9 +2,12 @@
    APP — inicialização, gate de autenticação e eventos globais.
    ============================================================ */
 
-// Sidebar: abre/fecha no mobile
+// Sidebar: abre/fecha no mobile; no computador, recolhe para uma barra só de ícones
 function toggleSidebar() {
-  document.getElementById('sidebar').classList.toggle('collapsed');
+  const recolhida = document.getElementById('sidebar').classList.toggle('collapsed');
+  // Sem o texto na tela, o nome aparece ao passar o mouse.
+  document.querySelectorAll('.nav-item').forEach((b) => (b.title = recolhida ? b.textContent.trim() : ''));
+  document.querySelector('.user-menu-btn').title = recolhida ? 'Minha conta' : '';
 }
 
 // User menu dropdown
@@ -53,12 +56,6 @@ async function iniciarApp(aoAtualizar) {
     // Primeira vez neste navegador: mostra ao menos a estrutura, em vez de uma página em branco.
     mostrarApp();
   }
-
-  // Sem await: o status do banco não precisa atrasar o menu.
-  apiQuery('healthPing').then(
-    ({ error }) => setDbStatus(!error),
-    () => setDbStatus(false),
-  );
 
   // RBAC: descobre o papel e ajusta a UI
   try {

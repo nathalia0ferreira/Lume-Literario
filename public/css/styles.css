@@ -162,34 +162,6 @@ header > .header-left > .header-title > p {
   font-family: 'Inter', system-ui, sans-serif;
 }
 
-/* Header right */
-.header-right {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.db-indicator {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  color: rgba(240, 231, 196, 0.6);
-  letter-spacing: 0.3px;
-  white-space: nowrap;
-  font-family: 'Inter', system-ui, sans-serif;
-}
-.db-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: rgba(240, 231, 196, 0.3);
-  transition: background 0.4s;
-}
-.db-dot.online {
-  background: var(--gold);
-}
-
 /* User menu */
 .user-menu {
   position: relative;
@@ -354,7 +326,9 @@ header > .header-left > .header-title > p {
   color: var(--text-muted);
   cursor: pointer;
   text-align: left;
-  transition: all 0.18s;
+  transition:
+    color 0.18s,
+    background 0.18s;
   white-space: nowrap;
   font-family: 'Inter', system-ui, sans-serif;
 }
@@ -1299,9 +1273,6 @@ tbody tr:hover {
   }
   header {
     padding: 0 16px;
-  }
-  .db-indicator {
-    display: none;
   }
   .user-info {
     display: none;
@@ -3681,8 +3652,10 @@ tbody tr:has(.action-menu.open) {
 }
 
 /* ===== Estilo "biblioteca" (mockup do Painel) ===== */
-header {
-  background: linear-gradient(100deg, var(--primary-deep), var(--primary) 55%, var(--primary-dark));
+/* Horizontal e na largura da tela: assim o menu continua o tom da faixa sem emenda */
+header,
+.sidebar {
+  background: var(--faixa) 0 0 / 100vw 100%;
 }
 .page-header {
   position: relative;
@@ -3802,9 +3775,10 @@ header {
 /* Barra de cima do mockup: curva dourada, botão redondo, logo em quadro creme */
 :root {
   --header-h: 84px;
+  --faixa: linear-gradient(90deg, var(--primary-deep), var(--primary) 55%, var(--primary-dark));
 }
 header::before {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 84' preserveAspectRatio='none'%3E%3Cpath d='M300 76 C520 76 640 74 700 40 S760 2 820 0' fill='none' stroke='%23d4bf82' stroke-width='1.4'/%3E%3Cpath d='M760 84 C820 60 860 10 960 0' fill='none' stroke='%23d4bf82' stroke-opacity='.25'/%3E%3C/svg%3E")
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 84' preserveAspectRatio='none'%3E%3Cpath d='M460 75 C680 75 790 71 865 57 S955 34 1000 30' fill='none' stroke='%23d4bf82' stroke-width='.7' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M620 81 C790 80 890 71 1000 50' fill='none' stroke='%23d4bf82' stroke-opacity='.3' stroke-width='.7' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
     center / 100% 100% no-repeat;
 }
 .sidebar-toggle {
@@ -3832,15 +3806,6 @@ header h1 {
 }
 header h1 span {
   color: inherit;
-}
-.db-indicator {
-  font-family: 'Crimson Pro', Georgia, serif;
-  font-size: 15px;
-  color: rgba(240, 231, 196, 0.85);
-}
-.db-dot {
-  width: 9px;
-  height: 9px;
 }
 @media (max-width: 768px) {
   :root {
@@ -3995,9 +3960,6 @@ header h1 span {
   header h1 {
     margin-left: 0;
   }
-  .db-indicator span {
-    display: none;
-  }
 }
 /* Contagem da busca: some da tela, mas o leitor de tela ainda anuncia */
 .search-hint {
@@ -4007,4 +3969,135 @@ header h1 span {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+/* Barra lateral bordô, com o item da página atual em creme */
+/* Entra 1px por baixo da faixa: em telas com zoom, o arredondamento deixava uma linha clara entre as duas */
+.sidebar {
+  border-right: none;
+  top: calc(var(--header-h) - 1px);
+  height: calc(100vh - var(--header-h) + 1px);
+}
+.nav-group-label {
+  color: var(--gold);
+}
+.nav-item,
+.nav-item svg {
+  color: var(--bg);
+}
+.nav-item:hover {
+  color: var(--white);
+  background: rgba(240, 231, 196, 0.12);
+}
+.nav-item.active {
+  background: var(--white);
+  border-left-color: var(--gold);
+}
+.nav-item.active,
+.nav-item.active svg {
+  color: var(--primary);
+}
+.nav-item:focus-visible {
+  outline-color: var(--gold);
+}
+.sidebar-user .user-menu-btn {
+  background: rgba(240, 231, 196, 0.1);
+  border-color: rgba(240, 231, 196, 0.3);
+  color: var(--bg);
+}
+.sidebar-user .user-menu-btn:hover {
+  background: rgba(240, 231, 196, 0.18);
+  border-color: var(--gold);
+}
+.sidebar-user .user-avatar {
+  background: var(--white);
+  color: var(--primary);
+}
+.sidebar-user .user-name {
+  color: var(--bg);
+}
+.sidebar-user .user-role {
+  color: var(--gold);
+}
+/* Computador: logo, nome e botão cabem na largura da barra lateral, como se fossem o topo dela */
+@media (min-width: 901px) {
+  header {
+    padding: 0 12px;
+  }
+  .sidebar {
+    margin-top: -1px;
+  }
+  /* Canto arredondado entre a faixa e o menu; fica no header para não rolar com a página */
+  header::after {
+    content: '';
+    position: absolute;
+    top: calc(100% - 1px);
+    left: calc(var(--sidebar-w) - 1px);
+    width: 13px;
+    height: 13px;
+    background: var(--faixa) calc(1px - var(--sidebar-w)) 0 / 100vw 100%;
+    mask: radial-gradient(circle at 100% 100%, transparent 12px, #000 12.5px);
+    /* Mesmo tempo da largura da .sidebar, para o canto não se soltar dela ao abrir e fechar */
+    transition:
+      left 0.25s,
+      background-position 0.25s;
+    pointer-events: none;
+  }
+  .header-left {
+    gap: 10px;
+    max-width: 226px;
+  }
+  .sidebar-toggle {
+    margin-left: auto;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+  .header-logo {
+    height: 44px;
+    margin-left: 0;
+  }
+  header h1 {
+    font-size: 19px;
+    line-height: 1.2;
+    margin-left: 0;
+  }
+
+  /* Recolhida, a barra não some: fica estreita, só com os ícones */
+  .container:has(.sidebar.collapsed) {
+    --sidebar-w: 68px;
+  }
+  .sidebar.collapsed {
+    width: var(--sidebar-w);
+    opacity: 1;
+    overflow: visible; /* o menu da conta abre para fora da barra */
+    z-index: 90;
+  }
+  .sidebar.collapsed #navPrincipal {
+    overflow: hidden auto;
+    min-height: 0;
+  }
+  .sidebar.collapsed .nav-group-label {
+    display: none;
+  }
+  .sidebar.collapsed .nav-group {
+    padding-top: 8px;
+  }
+  .sidebar.collapsed .nav-item {
+    font-size: 0; /* esconde o texto na tela, mas mantém o nome para leitor de tela */
+    gap: 0;
+    padding: 11px 20px;
+  }
+  .sidebar.collapsed .user-menu-btn {
+    justify-content: center;
+    gap: 0;
+    padding: 5px;
+  }
+  .sidebar.collapsed :is(.user-info, .chevron-icon) {
+    display: none;
+  }
+  .sidebar.collapsed .user-dropdown {
+    left: 12px;
+    right: auto;
+    min-width: 190px;
+  }
 }

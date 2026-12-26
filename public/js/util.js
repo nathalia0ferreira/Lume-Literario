@@ -17,8 +17,3 @@ function showAlert(id, msg, type = 'success') {
     if (el) el.innerHTML = '';
   }, 5000);
 }
-
-function setDbStatus(online) {
-  document.getElementById('dbDot').className = 'db-dot' + (online ? ' online' : '');
-  document.getElementById('dbStatus').textContent = online ? 'banco conectado' : 'offline';
-}
