@@ -60,9 +60,9 @@ export function Painel() {
   const empEx = Number(s?.emprestimosAtivos || 0);
   const foraEx = Math.max(0, totalEx - dispEx - empEx);
   const fatias = [
-    { cor: '#034601', rotulo: 'Disponíveis', n: dispEx },
-    { cor: '#6b0f1a', rotulo: 'Emprestados', n: empEx },
-    { cor: '#D4BF82', rotulo: 'Fora de circulação', n: foraEx },
+    { cor: '#5a0412', rotulo: 'Disponíveis', n: dispEx },
+    { cor: '#ae4a53', rotulo: 'Emprestados', n: empEx },
+    { cor: '#e0c89e', rotulo: 'Fora de circulação', n: foraEx },
   ];
 
   const donut = useGrafico(
