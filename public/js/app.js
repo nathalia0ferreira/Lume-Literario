@@ -204,7 +204,8 @@ async function criarConta() {
   showAlert('loginAlert', res.message, 'success');
 }
 
-window.onload = async function () {
+// Não espera o "load": ele só vem depois de todas as imagens, e até lá a página ficaria em branco.
+document.addEventListener('DOMContentLoaded', async () => {
   let sess = null;
   try {
     sess = await AuthService.sessao();
@@ -217,4 +218,4 @@ window.onload = async function () {
     document.getElementById('loginOverlay').classList.add('active');
     setTimeout(() => document.getElementById('loginUser')?.focus(), 60);
   }
-};
+});
