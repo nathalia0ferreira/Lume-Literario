@@ -125,23 +125,39 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
       // exemplar cadastrado, empréstimo/devolução, reserva criada/atendida/
       // cancelada), nos mesmos moldes de usuarioDetalhe/emprestimoDetalhe.
       // Também serve o modal "Gerenciar Exemplares" (reaproveita `exemplares`).
-      const { data: livro, error: el } = await sb
-        .from('livro')
-        .select(
-          'livro_id, titulo, isbn, ano_publicacao, created_at, ' +
-            'categoria:categoria_id(nome_categoria), editora:editora_id(nome_editora), ' +
-            'livro_autor(autor:autor_id(nome_autor))',
-        )
-        .eq('livro_id', p.id)
-        .maybeSingle<LinhaDetalhe>();
+      // Nenhuma destas depende da outra: saem juntas para não somar a espera de cada uma.
+      const [
+        { data: livro, error: el },
+        { data: exemplaresRaw, error: eex },
+        { data: reservasRaw, error: er },
+        valorDia,
+      ] = await Promise.all([
+        sb
+          .from('livro')
+          .select(
+            'livro_id, titulo, isbn, ano_publicacao, created_at, ' +
+              'categoria:categoria_id(nome_categoria), editora:editora_id(nome_editora), ' +
+              'livro_autor(autor:autor_id(nome_autor))',
+          )
+          .eq('livro_id', p.id)
+          .maybeSingle<LinhaDetalhe>(),
+        sb
+          .from('exemplar')
+          .select('exemplar_id, codigo_patrimonial, status, motivo_baixa, created_at, updated_at')
+          .eq('livro_id', p.id)
+          .order('codigo_patrimonial'),
+        sb
+          .from('reserva')
+          .select('reserva_id, usuario:usuario_id(nome), data_reserva, status')
+          .eq('livro_id', p.id)
+          .order('data_reserva')
+          .order('created_at')
+          .order('reserva_id'),
+        valorDiaMulta(sb),
+      ]);
       if (el) return reply({ ok: false, message: 'Erro ao carregar livro: ' + mensagemSegura(el) });
       if (!livro) return reply({ ok: false, message: 'Livro não encontrado.' });
 
-      const { data: exemplaresRaw, error: eex } = await sb
-        .from('exemplar')
-        .select('exemplar_id, codigo_patrimonial, status, motivo_baixa, created_at, updated_at')
-        .eq('livro_id', p.id)
-        .order('codigo_patrimonial');
       if (eex) return reply({ ok: false, message: 'Erro ao carregar exemplares: ' + mensagemSegura(eex) });
       const exemplares = (exemplaresRaw || []) as any[];
       const exemplarIds = exemplares.map((e) => e.exemplar_id);
@@ -158,13 +174,6 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
       if (ee) return reply({ ok: false, message: 'Erro ao carregar empréstimos: ' + mensagemSegura(ee) });
       const emprestimos = (emprestimosRaw || []) as any[];
 
-      const { data: reservasRaw, error: er } = await sb
-        .from('reserva')
-        .select('reserva_id, usuario:usuario_id(nome), data_reserva, status')
-        .eq('livro_id', p.id)
-        .order('data_reserva')
-        .order('created_at')
-        .order('reserva_id');
       if (er) return reply({ ok: false, message: 'Erro ao carregar reservas: ' + mensagemSegura(er) });
       const reservas = (reservasRaw || []) as any[];
 
@@ -200,7 +209,6 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
       };
 
       const hoje = todayStr();
-      const valorDia = await valorDiaMulta(sb);
       const eventos: any[] = [];
 
       const logLivroCriar = primeiroLog('livro', livro.livro_id, 'livro.criar');
@@ -374,7 +382,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
       if (eex) return reply({ ok: false, message: 'Erro ao carregar exemplar: ' + mensagemSegura(eex) });
       if (!ex) return reply({ ok: false, message: 'Exemplar não encontrado.' });
 
-      const [{ data: emprestimosRaw, error: ee }, { data: reservasRaw, error: er }] = await Promise.all([
+      const [{ data: emprestimosRaw, error: ee }, { data: reservasRaw, error: er }, valorDia] = await Promise.all([
         sb
           .from('emprestimo')
           .select(
@@ -390,6 +398,7 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
           .order('data_reserva')
           .order('created_at')
           .order('reserva_id'),
+        valorDiaMulta(sb),
       ]);
       if (ee) return reply({ ok: false, message: 'Erro ao carregar empréstimos: ' + mensagemSegura(ee) });
       if (er) return reply({ ok: false, message: 'Erro ao carregar reservas: ' + mensagemSegura(er) });
@@ -411,7 +420,6 @@ export async function acoesAcervo(ctx: Contexto): Promise<Response | null> {
       const todosLogs = (ent: string, id: any, acao: string) => logsPorChave[`${ent}:${id}:${acao}`] || [];
 
       const hoje = todayStr();
-      const valorDia = await valorDiaMulta(sb);
       const eventos: any[] = [];
 
       const logCadastro = primeiroLog('exemplar', ex.exemplar_id, 'exemplar.criar');
