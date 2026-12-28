@@ -127,8 +127,8 @@ export function Painel() {
         },
       });
     },
-    // O canvas só existe depois que as estatísticas chegam.
-    [categorias, !!s],
+    // Com erro nas estatísticas o canvas sai da tela; ao voltar, o gráfico precisa ser refeito.
+    [categorias, !!stats?.error],
   );
   const lista = atrasos?.data ?? [];
   const kpis = s && [
@@ -174,7 +174,8 @@ export function Painel() {
         )}
       </div>
 
-      {s && (
+      {/* Os quadros já nascem no lugar: se surgissem com os dados, empurrariam a tabela para baixo. */}
+      {!stats?.error && (
         <div className="charts-row" style={{ display: 'grid' }}>
           <div className="chart-card">
             <h3 className="chart-title">Disponibilidade do Acervo</h3>
