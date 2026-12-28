@@ -1037,7 +1037,7 @@ tbody tr:hover {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: var(--bg) url('../assets/fundo login 1.png') center center / cover no-repeat;
+  background: var(--bg) url('../assets/fundo-login.webp') center center / cover no-repeat;
   overflow: auto;
 }
 #loginOverlay.login-screen.active {
