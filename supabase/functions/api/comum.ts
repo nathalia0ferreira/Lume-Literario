@@ -18,6 +18,8 @@ export const CORS = {
   'Access-Control-Allow-Origin': CORS_ORIGIN || '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  // Sem isto o navegador repete a consulta OPTIONS a cada 5 s, uma ida e volta a mais por chamada.
+  'Access-Control-Max-Age': '86400',
 };
 export const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });

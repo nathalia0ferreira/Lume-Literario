@@ -69,15 +69,17 @@ export async function acoesLeitores(ctx: Contexto): Promise<Response | null> {
       // tempo unificada (empréstimos, devoluções, reservas, multas e
       // alterações de cadastro), mais recente primeiro. Pedido do
       // responsável pelo projeto em 14/07/2026.
-      const { data: leitor, error: eu } = await sb
-        .from('usuario')
-        .select('usuario_id, nome, email, cpf, telefone, ativo, data_cadastro')
-        .eq('usuario_id', p.id)
-        .maybeSingle();
-      if (eu) return reply({ ok: false, message: 'Erro ao carregar leitor: ' + mensagemSegura(eu) });
-      if (!leitor) return reply({ ok: false, message: 'Leitor não encontrado.' });
-
-      const [{ data: emprestimosRaw, error: ee }, { data: reservasRaw, error: er }] = await Promise.all([
+      const [
+        { data: leitor, error: eu },
+        { data: emprestimosRaw, error: ee },
+        { data: reservasRaw, error: er },
+        valorDia,
+      ] = await Promise.all([
+        sb
+          .from('usuario')
+          .select('usuario_id, nome, email, cpf, telefone, ativo, data_cadastro')
+          .eq('usuario_id', p.id)
+          .maybeSingle(),
         sb
           .from('emprestimo')
           .select(
@@ -92,7 +94,10 @@ export async function acoesLeitores(ctx: Contexto): Promise<Response | null> {
           .select('reserva_id, data_reserva, status, livro:livro_id(livro_id, titulo)')
           .eq('usuario_id', p.id)
           .order('data_reserva', { ascending: false }),
+        valorDiaMulta(sb),
       ]);
+      if (eu) return reply({ ok: false, message: 'Erro ao carregar leitor: ' + mensagemSegura(eu) });
+      if (!leitor) return reply({ ok: false, message: 'Leitor não encontrado.' });
       if (ee) return reply({ ok: false, message: 'Erro ao carregar empréstimos: ' + mensagemSegura(ee) });
       if (er) return reply({ ok: false, message: 'Erro ao carregar reservas: ' + mensagemSegura(er) });
 
@@ -150,7 +155,6 @@ export async function acoesLeitores(ctx: Contexto): Promise<Response | null> {
 
       const eventos: any[] = [];
       const hoje = todayStr();
-      const valorDia = await valorDiaMulta(sb);
 
       for (const e of emprestimos) {
         const livro = e.exemplar?.livro?.titulo ?? null;

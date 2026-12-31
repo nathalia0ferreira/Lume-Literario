@@ -119,14 +119,16 @@ export async function acoesCirculacao(ctx: Contexto): Promise<Response | null> {
       // que o procedimento registrar_devolucao() vai cobrar de fato — usada
       // só como prévia no modal de devolução, nunca como valor gravado.
       const multaFechada = !!emp.data_devolucao || !!multa?.pago;
-      const multaPrevista = multaFechada ? null : valorMultaAtual(multa, false, diasAtraso, await valorDiaMulta(sb));
-
       const idsBusca = [emp.emprestimo_id, ...(multa ? [multa.multa_id] : [])].map(String);
-      const { data: logs } = await sb
-        .from('log_auditoria')
-        .select('acao, entidade, registro_id, usuario_email, criado_em')
-        .in('registro_id', idsBusca)
-        .order('criado_em');
+      const [{ data: logs }, valorDia] = await Promise.all([
+        sb
+          .from('log_auditoria')
+          .select('acao, entidade, registro_id, usuario_email, criado_em')
+          .in('registro_id', idsBusca)
+          .order('criado_em'),
+        multaFechada ? 0 : valorDiaMulta(sb),
+      ]);
+      const multaPrevista = multaFechada ? null : valorMultaAtual(multa, false, diasAtraso, valorDia);
       const acharLog = (ent: string, id: any, acao: string) =>
         (logs || []).find((l: any) => l.entidade === ent && String(l.registro_id) === String(id) && l.acao === acao) ??
         null;

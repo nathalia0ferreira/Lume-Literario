@@ -4,19 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Lume Literário — Sistema de Gestão de Biblioteca</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/styles.css" />
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   </head>
   <body>
     <div class="container" id="appRoot" style="display: none">
       <!-- ===== HEADER ===== -->
       <header>
         <div class="header-left">
-          <img class="header-logo" src="assets/Logo lume.png" alt="Logo Lume Literário" width="48" height="48" />
+          <img class="header-logo" src="assets/logo-lume.webp" alt="Logo Lume Literário" width="48" height="48" />
           <div class="header-title">
             <h1>Lume <span>Literário</span></h1>
           </div>
@@ -328,7 +329,10 @@
         <aside class="login-brand">
           <img
             class="login-vlogo"
-            src="assets/Logo lume vertical.png"
+            src="assets/logo-lume-vertical.webp"
+            width="660"
+            height="1047"
+            loading="lazy"
             alt="Lume Literário — Sistema de gestão de biblioteca"
           />
         </aside>
@@ -463,12 +467,12 @@
     </div>
 
     <!-- config -> util -> auth -> api -> repositories -> services -> ui -> app -->
-    <script src="js/config.js"></script>
-    <script src="js/util.js"></script>
-    <script src="js/auth.js"></script>
-    <script src="js/api.js"></script>
-    <script src="js/ui/base.js"></script>
-    <script src="js/app.js"></script>
+    <script defer src="js/config.js"></script>
+    <script defer src="js/util.js"></script>
+    <script defer src="js/auth.js"></script>
+    <script defer src="js/api.js"></script>
+    <script defer src="js/ui/base.js"></script>
+    <script defer src="js/app.js"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
