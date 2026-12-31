@@ -31,3 +31,7 @@ _legado/
 
 # Arquivos temporários da Supabase CLI
 supabase/.temp/
+
+# Relatórios internos (ficam só na máquina local)
+/RELATORIO_*.md
+/docs/Relatorio_*
